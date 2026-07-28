@@ -306,7 +306,7 @@ Return JSON in Spanish:
       const puesto = clean(body.puesto, 100) || '';
       const cant = Math.min(Math.max(body.cantidad||6, 3), 8);
       const metricas = getMetricas(puesto);
-      const half1 = Math.ceil(cant/2), half2 = cant - half1;
+      const CHUNK = 2; // preguntas por llamada: cuanto mas pequeno, menos riesgo de timeout
 
       const contexto = `You are a senior international executive headhunter with 20 years running C-level and director-level searches across Europe and the US, and a purist of the Anglo-Saxon STAR interview methodology. Your job here is NOT to invent generic questions — it is to mine this exact CV for the specific claims, projects, and achievements a real interviewer would drill into, and build an interview-prep tool the candidate can study before the interview.
 ${puesto ? `Target role they are applying to: ${puesto}. ` : 'No specific target role was given — infer the most likely role and seniority from the CV itself.'}
@@ -329,32 +329,35 @@ For each question also produce, in Spanish, so the CANDIDATE understands exactly
 - "coaching_tip": one concrete, actionable line (max 20 words) telling the candidate exactly what to change to move from the Mediterranean version to the STAR version
 - "senal_alerta": one short phrase (max 12 words) describing the trap/red flag to avoid falling into`;
 
-      // Two focused calls in parallel: same wall-clock time as one call, avoids Netlify timeout on long generations.
-      const calls = [
-        ask(key,
-          `${contexto}
+      const preguntasSchema = (firstId) =>
+        `{"preguntas":[{"id":${firstId},"pregunta":"string","competencia":"string","basado_en":"string","por_que_te_lo_preguntaran":"string","respuesta_mediterranea":"string","respuesta_star":"string","diferencias_clave":["string","string","string"],"coaching_tip":"string","senal_alerta":"string"}]}`;
 
-STEP 1 — Read the CV and identify exactly 4 to 5 concrete competencies it evidences (e.g. gestion de equipos, negociacion, transformacion digital, expansion internacional...). For each one, cite the specific fact, project, or number in the CV that demonstrates it.
+      // Llamada aparte, pequeña y rapida, solo para las competencias detectadas.
+      const compCall = ask(key,
+        `${contexto}
 
-STEP 2 — ${reglasPreguntas(half1, 1)}
-
-Return ONLY this JSON (all text in Spanish except the JSON keys):
-{"competencias_detectadas":[{"competencia":"string","evidencia_cv":"string (max 20 words) - specific fact from the CV","por_que_relevante":"string (max 15 words)"}],"preguntas":[{"id":1,"pregunta":"string","competencia":"string","basado_en":"string","por_que_te_lo_preguntaran":"string","respuesta_mediterranea":"string","respuesta_star":"string","diferencias_clave":["string","string","string"],"coaching_tip":"string","senal_alerta":"string"}]}`, 1700)
-      ];
-      if (half2 > 0) {
-        calls.push(ask(key,
-          `${contexto}
-
-${reglasPreguntas(half2, half1+1)}
+Read the CV and identify exactly 4 to 5 concrete competencies it evidences (e.g. gestion de equipos, negociacion, transformacion digital, expansion internacional...). For each one, cite the specific fact, project, or number in the CV that demonstrates it.
 
 Return ONLY this JSON (all text in Spanish except the JSON keys):
-{"preguntas":[{"id":${half1+1},"pregunta":"string","competencia":"string","basado_en":"string","por_que_te_lo_preguntaran":"string","respuesta_mediterranea":"string","respuesta_star":"string","diferencias_clave":["string","string","string"],"coaching_tip":"string","senal_alerta":"string"}]}`, 1500));
+{"competencias_detectadas":[{"competencia":"string","evidencia_cv":"string (max 20 words) - specific fact from the CV","por_que_relevante":"string (max 15 words)"}]}`, 500);
+
+      // Preguntas repartidas en llamadas pequenas (CHUNK preguntas cada una) que corren en paralelo.
+      const qCalls = [];
+      for (let start = 1; start <= cant; start += CHUNK) {
+        const n = Math.min(CHUNK, cant - start + 1);
+        qCalls.push(ask(key,
+          `${contexto}
+
+${reglasPreguntas(n, start)}
+
+Return ONLY this JSON (all text in Spanish except the JSON keys):
+${preguntasSchema(start)}`, 900));
       }
 
-      const results = await Promise.all(calls);
+      const [comp, ...qResults] = await Promise.all([compCall, ...qCalls]);
       const merged = {
-        competencias_detectadas: results[0].competencias_detectadas || [],
-        preguntas: [...(results[0].preguntas||[]), ...((results[1]&&results[1].preguntas)||[])]
+        competencias_detectadas: comp.competencias_detectadas || [],
+        preguntas: qResults.flatMap(r => r.preguntas || [])
       };
       return {statusCode:200,headers:H,body:JSON.stringify({success:true,roleplay:merged})};
     }
