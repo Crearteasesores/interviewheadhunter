@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modo Headhunter — Role Play Mediterráneo vs STAR</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root {
+  --navy: #0f2544;
+  --navy-mid: #1a3a6b;
+  --blue: #2563eb;
+  --blue-light: #3b82f6;
+  --grey-dark: #1e293b;
+  --grey-mid: #475569;
+  --grey-light: #94a3b8;
+  --grey-bg: #f1f5f9;
+  --grey-border: #e2e8f0;
+  --white: #ffffff;
+  --green: #059669;
+  --green-light: #d1fae5;
+  --amber: #b45309;
+  --amber-light: #fef3c7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --host: #b45309;      /* estilo mediterraneo */
+  --host-light: #fff7ed;
+  --host-border: #fdba74;
+  --star: #1d4ed8;      /* estilo STAR / anglosajon */
+  --star-light: #eff6ff;
+  --star-border: #93c5fd;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg); color: var(--grey-dark); min-height: 100vh; }
+
+.header { background: var(--navy); color: white; padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.header-brand { display: flex; align-items: center; gap: .75rem; font-size: 1rem; font-weight: 700; }
+.hh-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--amber) 0%, #7c2d12 100%); display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; color: white; flex-shrink: 0; }
+.header-user { font-size: .78rem; color: var(--grey-light); display: flex; align-items: center; gap: .75rem; }
+.btn-logout { background: transparent; border: 1px solid rgba(255,255,255,.2); color: var(--grey-light); padding: .25rem .75rem; border-radius: 6px; cursor: pointer; font-size: .75rem; }
+.btn-logout:hover { border-color: white; color: white; }
+
+.main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+.card { background: white; border-radius: 12px; border: 1px solid var(--grey-border); padding: 1.75rem; margin-bottom: 1.25rem; }
+.card h2 { font-size: 1.15rem; margin-bottom: .35rem; color: var(--navy); }
+.card .sub { font-size: .85rem; color: var(--grey-mid); margin-bottom: 1.25rem; }
+
+label.field-label { display: block; font-size: .78rem; font-weight: 600; color: var(--grey-mid); margin-bottom: .35rem; }
+input[type=text], select, textarea { width: 100%; padding: .6rem .75rem; border: 1px solid var(--grey-border); border-radius: 8px; font-size: .9rem; font-family: inherit; }
+textarea { resize: vertical; min-height: 90px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.field { margin-bottom: 1rem; }
+
+.upload-zone { border: 2px dashed var(--grey-border); border-radius: 10px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all .2s; }
+.upload-zone:hover { border-color: var(--blue); background: #f8fafc; }
+.upload-zone.has-file { border-color: var(--green); background: var(--green-light); }
+.upload-zone input { display: none; }
+.upload-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+.upload-text { font-size: .82rem; color: var(--grey-mid); }
+.upload-ok { font-weight: 700; color: var(--green); font-size: .9rem; }
+
+.btn { display: inline-flex; align-items: center; gap: .4rem; background: var(--blue); color: white; border: none; padding: .7rem 1.4rem; border-radius: 8px; font-size: .88rem; font-weight: 700; cursor: pointer; transition: all .2s; }
+.btn:hover { background: var(--blue-light); }
+.btn:disabled { background: var(--grey-light); cursor: not-allowed; }
+.btn-secondary { background: white; color: var(--grey-mid); border: 1px solid var(--grey-border); }
+.btn-secondary:hover { background: var(--grey-bg); color: var(--grey-dark); }
+.btn-amber { background: var(--amber); }
+.btn-amber:hover { background: #92400e; }
+.btn-row { display: flex; gap: .75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+
+.analysis-preview { background: var(--grey-bg); border-radius: 10px; padding: 1.1rem; margin-bottom: 1.25rem; }
+.analysis-preview .name { font-weight: 800; font-size: 1.05rem; color: var(--navy); }
+.analysis-preview .role { font-size: .85rem; color: var(--grey-mid); margin-top: .15rem; }
+.tag { display: inline-block; background: white; border: 1px solid var(--grey-border); border-radius: 20px; padding: .2rem .7rem; font-size: .72rem; margin: .25rem .3rem 0 0; color: var(--grey-mid); }
+
+.comp-item { display: flex; gap: .6rem; padding: .6rem 0; border-bottom: 1px solid var(--grey-border); }
+.comp-item:last-child { border-bottom: none; }
+.comp-name { font-weight: 700; font-size: .85rem; color: var(--navy); min-width: 150px; flex-shrink: 0; }
+.comp-evidence { font-size: .82rem; color: var(--grey-mid); }
+.comp-why { font-size: .76rem; color: var(--grey-light); margin-top: .1rem; }
+
+.q-meta { background: var(--grey-bg); border-radius: 8px; padding: .55rem .8rem; font-size: .78rem; color: var(--grey-mid); margin-bottom: .9rem; }
+.q-meta b { color: var(--grey-dark); }
+
+.q-card { background: white; border-radius: 12px; border: 1px solid var(--grey-border); padding: 1.5rem; margin-bottom: 1.25rem; }
+.q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; margin-bottom: 1rem; }
+.q-num { font-size: .72rem; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: .04em; }
+.q-text { font-size: 1.02rem; font-weight: 700; color: var(--navy); margin-top: .2rem; }
+.q-comp { font-size: .74rem; background: var(--grey-bg); border-radius: 20px; padding: .2rem .7rem; color: var(--grey-mid); white-space: nowrap; }
+
+.answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-bottom: 1rem; }
+@media (max-width: 720px) { .answers-grid { grid-template-columns: 1fr; } }
+.answer-box { border-radius: 10px; padding: .9rem 1rem; border: 1px solid; }
+.answer-box.host { background: var(--host-light); border-color: var(--host-border); }
+.answer-box.star { background: var(--star-light); border-color: var(--star-border); }
+.answer-label { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .5rem; display: flex; align-items: center; gap: .35rem; }
+.answer-box.host .answer-label { color: var(--host); }
+.answer-box.star .answer-label { color: var(--star); }
+.answer-text { font-size: .87rem; line-height: 1.45; font-style: italic; color: var(--grey-dark); }
+
+.diff-box { background: var(--grey-bg); border-radius: 8px; padding: .8rem .9rem; margin-bottom: .7rem; }
+.diff-box .diff-title { font-size: .72rem; font-weight: 700; color: var(--grey-mid); text-transform: uppercase; margin-bottom: .4rem; }
+.diff-box ul { padding-left: 1.1rem; font-size: .82rem; color: var(--grey-dark); }
+.diff-box li { margin-bottom: .2rem; }
+
+.tip-box { background: var(--amber-light); border-left: 3px solid var(--amber); border-radius: 6px; padding: .7rem .9rem; font-size: .84rem; color: #7c2d12; margin-bottom: .6rem; }
+.tip-box b { color: var(--amber); }
+.alert-box { background: var(--red-light); border-left: 3px solid var(--red); border-radius: 6px; padding: .6rem .9rem; font-size: .8rem; color: #7f1d1d; }
+.alert-box b { color: var(--red); }
+
+.notes-toggle { font-size: .78rem; color: var(--blue); cursor: pointer; font-weight: 600; margin-top: .6rem; display: inline-block; }
+.notes-area { display: none; margin-top: .6rem; }
+.notes-area.open { display: block; }
+.notes-area textarea { min-height: 60px; font-size: .82rem; }
+.notes-score { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; font-size: .8rem; }
+.notes-score select { width: auto; padding: .3rem .5rem; }
+
+.loading-overlay { display: none; position: fixed; inset: 0; background: rgba(15,37,68,.85); z-index: 999; align-items: center; justify-content: center; flex-direction: column; color: white; }
+.loading-overlay.active { display: flex; }
+.spinner { width: 42px; height: 42px; border: 4px solid rgba(255,255,255,.25); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-box { display: none; background: var(--red-light); border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: .8rem 1rem; font-size: .85rem; margin-bottom: 1rem; }
+.error-box.visible { display: block; }
+
+@media print {
+  .header, .btn-row, .notes-toggle, .no-print { display: none !important; }
+  .q-card { break-inside: avoid; border: 1px solid #ccc; }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" style="display:none; max-width:380px; margin:8vh auto; padding:0 1rem;">
+  <div class="card" style="text-align:center;">
+    <div class="hh-avatar" style="margin:0 auto 1rem; width:52px; height:52px; font-size:1.1rem;">HH</div>
+    <h2>Modo Headhunter</h2>
+    <p class="sub">Role play comparativo · Mediterráneo vs STAR</p>
+    <input type="text" id="loginEmail" placeholder="tu@email.com" style="margin-bottom:.75rem;">
+    <div id="loginError" style="display:none; color:var(--red); font-size:.8rem; margin-bottom:.75rem;"></div>
+    <button class="btn" style="width:100%; justify-content:center;" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<div id="appWrapper" style="display:none;">
+  <div class="header">
+    <div class="header-brand"><div class="hh-avatar">HH</div> Modo Headhunter — Role Play STAR</div>
+    <div class="header-user"><span id="headerEmail"></span><button class="btn-logout" onclick="doLogout()">Salir</button></div>
+  </div>
+
+  <div class="main">
+
+    <!-- SCREEN 1: UPLOAD -->
+    <div class="screen active" id="screen-upload">
+      <div class="card">
+        <h2>1. Sube el CV del candidato</h2>
+        <p class="sub">El role play se construye a partir de lo que hay en este CV: proyectos, cifras y logros concretos. El puesto es solo contexto opcional.</p>
+
+        <div class="upload-zone" id="cvZone" onclick="document.getElementById('cvFile').click()">
+          <input type="file" id="cvFile" accept=".pdf" onchange="handleFile(this)">
+          <div class="upload-icon">📄</div>
+          <div id="cvLabel"><div class="upload-text">Haz clic para subir el CV (PDF)</div></div>
+        </div>
+
+        <div class="field-row" style="margin-top:1.25rem;">
+          <div class="field">
+            <label class="field-label">Puesto al que opta (opcional)</label>
+            <input type="text" id="fPuesto" placeholder="Ej: Director Comercial — déjalo vacío si no hay oferta concreta">
+          </div>
+          <div class="field">
+            <label class="field-label">Nº de preguntas</label>
+            <select id="fCantidad">
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-amber" id="btnAnalyze" onclick="generateRoleplay()" disabled>Generar role play desde el CV →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: RESULTS -->
+    <div class="screen" id="screen-results">
+      <div class="analysis-preview" id="analysisPreview"></div>
+      <div class="card" id="competenciasCard" style="display:none;">
+        <h2 style="font-size:1rem;">Competencias detectadas en el CV</h2>
+        <div id="competenciasList"></div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div class="btn-row no-print">
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        <button class="btn btn-secondary" onclick="resetTool()">➕ Nuevo candidato</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText">Generando...</div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const API = '/.netlify/functions/ai';
+
+let state = { email: '', cvText: '', analysis: null, roleplay: null };
+
+window.onload = () => {
+  const saved = sessionStorage.getItem('star_email');
+  if (saved) { state.email = saved; showApp(); }
+  else { document.getElementById('loginScreen').style.display = 'block'; }
+  document.getElementById('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+};
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const err = document.getElementById('loginError');
+  err.style.display = 'none';
+  if (!email || !email.includes('@')) { err.textContent = 'Introduce un email válido.'; err.style.display = 'block'; return; }
+  showLoading('Verificando acceso...');
+  try {
+    const res = await callAPI({ action: 'check_access', email });
+    hideLoading();
+    if (res.allowed) { state.email = email; sessionStorage.setItem('star_email', email); showApp(); }
+    else { err.textContent = 'Este email no tiene acceso.'; err.style.display = 'block'; }
+  } catch (e) { hideLoading(); err.textContent = 'Error de conexión.'; err.style.display = 'block'; }
+}
+function doLogout() { sessionStorage.removeItem('star_email'); location.reload(); }
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appWrapper').style.display = 'block';
+  document.getElementById('headerEmail').textContent = state.email;
+}
+
+async function handleFile(input) {
+  const file = input.files[0]; if (!file) return;
+  const zone = document.getElementById('cvZone');
+  const label = document.getElementById('cvLabel');
+  label.innerHTML = `<div class="upload-text">⏳ Leyendo PDF...</div>`;
+  try {
+    state.cvText = await extractPDF(file);
+    zone.classList.add('has-file');
+    label.innerHTML = `<div class="upload-ok">✅ ${file.name}</div><div class="upload-text">${state.cvText.length} caracteres extraídos</div>`;
+    checkReady();
+  } catch (e) {
+    label.innerHTML = `<div style="color:var(--red);font-size:.8rem;">Error leyendo el PDF</div>`;
+  }
+}
+async function extractPDF(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let t = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const c = await page.getTextContent();
+    t += c.items.map(x => x.str).join(' ') + '\n';
+  }
+  return t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 4000);
+}
+function checkReady() {
+  document.getElementById('btnAnalyze').disabled = !state.cvText;
+}
+
+function showFormError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = msg; b.classList.add('visible');
+}
+function hideFormError() { document.getElementById('errorBox').classList.remove('visible'); }
+
+async function generateRoleplay() {
+  hideFormError();
+  if (!state.cvText) { showFormError('Sube primero el CV en PDF.'); return; }
+  const puesto = document.getElementById('fPuesto').value.trim();
+  const cantidad = Number(document.getElementById('fCantidad').value);
+
+  showLoading('Leyendo el CV y detectando competencias...');
+  try {
+    const res = await callAPI({ action: 'generate_roleplay_cv', email: state.email, cvText: state.cvText, puesto, cantidad });
+    state.roleplay = res.roleplay;
+    state.puesto = puesto;
+
+    hideLoading();
+    renderResults();
+    document.getElementById('screen-upload').classList.remove('active');
+    document.getElementById('screen-results').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    hideLoading();
+    showFormError(e.message || 'Error generando el role play.');
+  }
+}
+
+function esc(s) { return (s||'').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function renderResults() {
+  const rp = state.roleplay || {};
+  const qs = rp.preguntas || [];
+  const comps = rp.competencias_detectadas || [];
+
+  document.getElementById('analysisPreview').innerHTML = `
+    <div class="name">Role play generado ${state.puesto ? ('· '+esc(state.puesto)) : '(sin oferta concreta, basado en el CV)'}</div>
+    <div class="role">${qs.length} preguntas ancladas a hechos concretos de este CV</div>
+  `;
+
+  if (comps.length) {
+    document.getElementById('competenciasCard').style.display = 'block';
+    document.getElementById('competenciasList').innerHTML = comps.map(c => `
+      <div class="comp-item">
+        <div class="comp-name">${esc(c.competencia)}</div>
+        <div>
+          <div class="comp-evidence">${esc(c.evidencia_cv)}</div>
+          <div class="comp-why">${esc(c.por_que_relevante)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('questionsContainer').innerHTML = qs.map((q, i) => `
+    <div class="q-card">
+      <div class="q-head">
+        <div>
+          <div class="q-num">Pregunta ${i+1} de ${qs.length}</div>
+          <div class="q-text">${esc(q.pregunta)}</div>
+        </div>
+        <div class="q-comp">${esc(q.competencia||'')}</div>
+      </div>
+
+      <div class="q-meta">
+        <div><b>Basado en tu CV:</b> ${esc(q.basado_en)}</div>
+        <div style="margin-top:.2rem;"><b>Por qué te lo preguntarán:</b> ${esc(q.por_que_te_lo_preguntaran)}</div>
+      </div>
+
+      <div class="answers-grid">
+        <div class="answer-box host">
+          <div class="answer-label">🌍 Estilo mediterráneo (evitar)</div>
+          <div class="answer-text">"${esc(q.respuesta_mediterranea)}"</div>
+        </div>
+        <div class="answer-box star">
+          <div class="answer-label">⭐ Estilo STAR (objetivo)</div>
+          <div class="answer-text">"${esc(q.respuesta_star)}"</div>
+        </div>
+      </div>
+
+      <div class="diff-box">
+        <div class="diff-title">Diferencias clave</div>
+        <ul>${(q.diferencias_clave||[]).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+      </div>
+
+      <div class="tip-box"><b>Coaching:</b> ${esc(q.coaching_tip)}</div>
+      <div class="alert-box"><b>Señal de alerta:</b> ${esc(q.senal_alerta)}</div>
+
+      <span class="notes-toggle no-print" onclick="toggleNotes(${i})">📝 Anotar respuesta real del candidato</span>
+      <div class="notes-area" id="notes-${i}">
+        <textarea placeholder="Escribe aquí lo que ha respondido realmente el candidato..."></textarea>
+        <div class="notes-score">
+          <label>Puntuación en vivo:</label>
+          <select>
+            <option value="">—</option>
+            ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}/10</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleNotes(i) { document.getElementById('notes-'+i).classList.toggle('open'); }
+
+function resetTool() {
+  state.cvText = ''; state.analysis = null; state.roleplay = null;
+  document.getElementById('cvFile').value = '';
+  document.getElementById('cvZone').classList.remove('has-file');
+  document.getElementById('cvLabel').innerHTML = `<div class="upload-text">Haz clic para subir el CV (PDF)</div>`;
+  document.getElementById('fPuesto').value = '';
+  document.getElementById('btnAnalyze').disabled = true;
+  document.getElementById('screen-results').classList.remove('active');
+  document.getElementById('screen-upload').classList.add('active');
+  hideFormError();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function callAPI(body) {
+  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const raw = await res.text();
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (e) {
+    if (res.status === 502 || res.status === 504 || !res.ok) {
+      throw new Error('El servidor tardó demasiado o falló. Inténtalo de nuevo.');
+    }
+    throw new Error('Respuesta inesperada del servidor.');
+  }
+  if (!res.ok) throw new Error(data.error || 'Error del servidor');
+  return data;
+}
+function showLoading(txt) { document.getElementById('loadingText').textContent = txt || 'Cargando...'; document.getElementById('loadingOverlay').classList.add('active'); }
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('active'); }
+</script>
+</body>
+</html>

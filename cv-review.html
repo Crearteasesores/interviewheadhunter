@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis CV & LinkedIn · Crearte Match®</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --navy:#0D1F35;--navy2:#162D4A;--navy3:#1E3A5F;
+  --gold:#C8A96E;--gold2:#B8965A;--goldPale:#F5EFE4;--goldLight:#E8D5B0;
+  --cream:#FAF7F2;--white:#FFFFFF;--text:#2C2C2C;--muted:#6B7280;
+  --border:#E2D9CC;
+  --green:#1B6B5A;--greenPale:#EEF7F4;
+  --red:#C0392B;--redPale:#FDECEA;
+  --orange:#D4622A;--orangePale:#FDF0EA;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);line-height:1.6;overflow-x:hidden;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(13,31,53,.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(200,169,110,.2);}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:62px;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);letter-spacing:.5px;text-decoration:none;font-weight:700;}
+.nav-logo em{font-style:italic;font-weight:400;}
+.nav-back{color:rgba(255,255,255,.5);font-size:12px;text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;}
+.nav-back:hover{color:var(--gold);}
+
+/* HERO */
+.hero{background:var(--navy);padding:110px 28px 60px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(200,169,110,.07) 0%,transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(200,169,110,.05) 0%,transparent 50%);pointer-events:none;}
+.hero-mesh{position:absolute;inset:0;background-image:radial-gradient(rgba(200,169,110,.025) 1px,transparent 1px);background-size:36px 36px;pointer-events:none;}
+.hero-eyebrow{font-size:10px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,52px);font-weight:700;color:var(--white);line-height:1.12;margin-bottom:16px;}
+.hero-title em{color:var(--gold);font-style:italic;}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.6);max-width:540px;margin:0 auto;line-height:1.8;}
+
+/* MAIN */
+.main{max-width:800px;margin:0 auto;padding:56px 28px 80px;}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:32px;margin-bottom:24px;}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.card-subtitle{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.55;}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+.section-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* STEP INDICATOR */
+.steps-bar{display:flex;align-items:center;gap:0;margin-bottom:32px;}
+.step-item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);}
+.step-item.active{color:var(--gold);}
+.step-item.done{color:var(--green);}
+.step-num{width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 10px;}
+
+/* FORM */
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--navy2);margin-bottom:7px;}
+.field-hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.input{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:3px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--white);transition:border-color .2s,box-shadow .2s;outline:none;}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,169,110,.15);}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:560px){.input-row{grid-template-columns:1fr;}}
+.input-wrap{position:relative;}
+.input-wrap .input{padding-right:42px;}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;padding:2px;}
+.eye-btn:hover{color:var(--gold);}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border);border-radius:4px;padding:32px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--cream);position:relative;}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--gold);background:var(--goldPale);}
+.upload-zone.has-file{border-color:var(--green);border-style:solid;background:var(--greenPale);}
+.upload-icon{width:36px;height:36px;margin:0 auto 10px;color:var(--gold);opacity:.7;}
+.upload-zone.has-file .upload-icon{color:var(--green);}
+.upload-label{font-size:13px;font-weight:500;color:var(--navy2);margin-bottom:4px;}
+.upload-hint{font-size:12px;color:var(--muted);}
+.upload-filename{font-size:13px;font-weight:600;color:var(--green);margin-top:6px;}
+
+/* BUTTONS */
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:var(--navy);padding:14px 32px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:none;border-radius:3px;cursor:pointer;transition:all .2s;width:100%;}
+.btn-primary:hover:not(:disabled){background:var(--gold2);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--navy2);padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;border:1px solid var(--border);border-radius:3px;cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold);}
+.btn-outline-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--gold);padding:11px 24px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:1px solid var(--gold);border-radius:3px;cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn-outline-gold:hover{background:var(--gold);color:var(--navy);}
+
+/* API BANNER */
+.api-banner{background:var(--navy2);border-radius:4px;padding:18px 22px;margin-bottom:24px;display:flex;align-items:flex-start;gap:12px;}
+.api-banner svg{width:17px;height:17px;color:var(--gold);flex-shrink:0;margin-top:2px;}
+.api-banner-title{font-size:12px;font-weight:700;color:var(--white);margin-bottom:2px;}
+.api-banner-desc{font-size:11px;color:rgba(255,255,255,.45);line-height:1.5;}
+.api-banner.saved{background:var(--greenPale);border:1px solid #b7dfd6;}
+.api-banner.saved svg{color:var(--green);}
+.api-banner.saved .api-banner-title{color:var(--green);}
+.api-banner.saved .api-banner-desc{color:var(--muted);}
+
+/* INFO BOX */
+.info-box{background:var(--goldPale);border:1px solid var(--goldLight);border-radius:3px;padding:14px 16px;font-size:13px;color:var(--navy2);display:flex;gap:10px;align-items:flex-start;line-height:1.55;margin-bottom:18px;}
+.info-box svg{width:16px;height:16px;color:var(--gold2);flex-shrink:0;margin-top:1px;}
+
+/* LOADING */
+.loading-wrap{display:none;text-align:center;padding:56px 0;}
+.loading-wrap.visible{display:block;}
+.spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:15px;font-weight:600;color:var(--navy2);margin-bottom:6px;}
+.loading-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.loading-steps{display:flex;flex-direction:column;gap:8px;align-items:center;}
+.loading-step{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.loading-step.active{color:var(--gold);font-weight:600;}
+.loading-step.done{color:var(--green);}
+
+/* RESULTS */
+.results-wrap{display:none;}
+.results-wrap.visible{display:block;}
+
+/* SCORE HEADER */
+.score-header{background:var(--navy);border-radius:4px;padding:32px 36px;margin-bottom:24px;display:flex;align-items:center;gap:32px;}
+.score-circle{width:96px;height:96px;border-radius:50%;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+.score-circle .num{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gold);line-height:1;}
+.score-circle .den{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
+.score-info{flex:1;}
+.score-info .candidate-name{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px;}
+.score-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--white);margin-bottom:6px;}
+.score-verdict{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;}
+
+/* SCORES GRID */
+.scores-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+@media(max-width:580px){.scores-grid{grid-template-columns:1fr;}}
+.score-card{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:22px;}
+.score-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.score-card-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);}
+.score-badge{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;}
+.score-badge.high{color:var(--green);}
+.score-badge.mid{color:var(--orange);}
+.score-badge.low{color:var(--red);}
+.score-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:12px;}
+.score-bar-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.score-bar-fill.high{background:var(--green);}
+.score-bar-fill.mid{background:var(--orange);}
+.score-bar-fill.low{background:var(--red);}
+.score-card-comment{font-size:12px;color:var(--muted);line-height:1.5;}
+.subcriteria{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;}
+.subcriterio{display:flex;align-items:flex-start;gap:10px;}
+.subcriterio-score{font-size:11px;font-weight:700;min-width:30px;text-align:right;padding-top:1px;flex-shrink:0;}
+.subcriterio-score.high{color:var(--green);}
+.subcriterio-score.mid{color:var(--orange);}
+.subcriterio-score.low{color:var(--red);}
+.subcriterio-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--navy2);}
+.subcriterio-comment{font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px;}
+
+/* MEJORAS */
+.mejoras-list{display:flex;flex-direction:column;gap:12px;}
+.mejora-item{border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:4px;padding:16px 18px;}
+.mejora-item.impacto-alto{border-left-color:var(--red);}
+.mejora-item.impacto-medio{border-left-color:var(--orange);}
+.mejora-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:12px;}
+.mejora-title{font-size:13px;font-weight:700;color:var(--navy2);flex:1;}
+.mejora-tag{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:2px;white-space:nowrap;flex-shrink:0;}
+.mejora-tag.alto{background:var(--redPale);color:var(--red);}
+.mejora-tag.medio{background:var(--orangePale);color:var(--orange);}
+.mejora-tag.bajo{background:var(--goldPale);color:var(--gold2);}
+.mejora-desc{font-size:13px;color:var(--muted);line-height:1.55;}
+
+/* FORTALEZAS */
+.fortalezas-list{display:flex;flex-direction:column;gap:8px;}
+.fortaleza-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text);line-height:1.5;padding:10px 14px;background:var(--greenPale);border-radius:3px;}
+.fortaleza-item::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* SERVICES SECTION */
+.services-section{background:var(--navy2);border-radius:4px;padding:36px;margin-bottom:24px;}
+.services-eyebrow{font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.services-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--white);margin-bottom:8px;line-height:1.2;}
+.services-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:28px;line-height:1.6;}
+.services-grid{display:flex;flex-direction:column;gap:12px;}
+.svc-rec-card{background:rgba(255,255,255,.05);border:1px solid rgba(200,169,110,.15);border-radius:4px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:all .2s;}
+.svc-rec-card:hover{border-color:rgba(200,169,110,.4);background:rgba(255,255,255,.07);}
+.svc-rec-card.highlight{border-color:rgba(200,169,110,.5);border-width:2px;background:rgba(200,169,110,.06);}
+.svc-rec-info{flex:1;}
+.svc-rec-tag{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.svc-rec-name{font-size:14px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.svc-rec-tagline{font-size:12px;color:rgba(255,255,255,.45);line-height:1.5;}
+.svc-rec-price-wrap{text-align:right;flex-shrink:0;}
+.svc-rec-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);}
+.svc-rec-price-old{font-size:11px;color:rgba(255,255,255,.3);text-decoration:line-through;display:block;}
+.svc-rec-cta{margin-top:20px;display:flex;justify-content:center;}
+
+/* SUCCESS BANNER */
+.success-banner{background:var(--greenPale);border:1px solid #b7dfd6;border-radius:4px;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;margin-bottom:24px;}
+.success-banner svg{color:var(--green);width:18px;height:18px;flex-shrink:0;margin-top:1px;}
+.success-banner-title{font-size:13px;font-weight:700;color:var(--green);margin-bottom:3px;}
+.success-banner-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* ERROR */
+.error-box{background:var(--redPale);border:1px solid #f5b7b1;border-radius:3px;padding:14px 16px;font-size:13px;color:var(--red);display:none;margin-top:16px;line-height:1.5;}
+.error-box.visible{display:block;}
+
+/* RESET */
+.reset-wrap{text-align:center;margin-top:8px;}
+
+@media(max-width:600px){
+  .score-header{flex-direction:column;text-align:center;gap:20px;}
+  .main{padding:40px 18px 60px;}
+  .card{padding:22px 18px;}
+  .services-section{padding:24px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="marketplace.html" class="nav-logo">Crearte <em>Match®</em></a>
+    <a href="marketplace.html" class="nav-back">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M10 12L6 8l4-4"/></svg>
+      Volver al marketplace
+    </a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ HERO -->
+<div class="hero">
+  <div class="hero-mesh"></div>
+  <p class="hero-eyebrow">Diagnóstico gratuito</p>
+  <h1 class="hero-title">Analiza tu <em>CV & LinkedIn</em></h1>
+  <p class="hero-sub">Recibe un informe personalizado con puntuaciones, compatibilidad ATS y mejoras concretas para destacar ante los reclutadores.</p>
+</div>
+
+<!-- ══════════════════════════════════════════ MAIN -->
+<div class="main">
+
+  <!-- FORM CARD -->
+  <div class="card" id="formCard">
+
+    <!-- Step indicator -->
+    <div class="steps-bar">
+      <div class="step-item active" id="stepA">
+        <div class="step-num">1</div>
+        <span>Tus datos</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="stepB">
+        <div class="step-num">2</div>
+        <span>CV & LinkedIn</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="stepC">
+        <div class="step-num">3</div>
+        <span>Informe</span>
+      </div>
+    </div>
+
+    <h2 class="card-title">Tus datos de acceso</h2>
+    <p class="card-subtitle">Introduce tus datos para recibir el informe. Solo los usamos para enviarte el análisis.</p>
+
+    <!-- REGISTRATION -->
+    <div class="input-row">
+      <div class="field">
+        <label for="inputNombre">Nombre</label>
+        <input type="text" id="inputNombre" class="input" placeholder="Ana" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label for="inputApellidos">Apellidos</label>
+        <input type="text" id="inputApellidos" class="input" placeholder="García López" autocomplete="family-name">
+      </div>
+    </div>
+    <div class="field">
+      <label for="inputEmail">Correo electrónico</label>
+      <input type="email" id="inputEmail" class="input" placeholder="ana@ejemplo.com" autocomplete="email">
+      <p class="field-hint">Te enviaremos el informe a este correo. Sin spam.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div class="api-banner saved" style="margin-bottom:0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><polyline points="20 6 9 17 4 12"/></svg>
+      <div>
+        <div class="api-banner-title">Análisis seguro · Powered by Claude</div>
+        <div class="api-banner-desc">La inteligencia artificial corre en nuestros servidores. Tus datos no se comparten con terceros.</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h2 class="card-title" style="margin-bottom:6px">Tu CV y LinkedIn</h2>
+    <p class="card-subtitle">Sube tu CV en PDF y añade tu perfil de LinkedIn para un análisis completo.</p>
+
+    <!-- CV UPLOAD -->
+    <div class="field">
+      <label>CV en PDF</label>
+      <div class="upload-zone" id="cvZone">
+        <input type="file" id="cvInput" accept=".pdf" style="display:none">
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><polyline points="9 15 12 12 15 15"/></svg>
+        <p class="upload-label">Arrastra tu CV aquí o haz clic para seleccionar</p>
+        <p class="upload-hint">Solo PDF · Máx. 10 MB</p>
+        <p class="upload-filename" id="cvFilename" style="display:none"></p>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- LINKEDIN -->
+    <div class="field">
+      <label for="linkedinUrl">URL de LinkedIn</label>
+      <input type="url" id="linkedinUrl" class="input" placeholder="https://www.linkedin.com/in/tu-nombre">
+    </div>
+
+    <div class="info-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Para analizar tu LinkedIn, pega el contenido de tu perfil: titular, extracto «Acerca de», descripción de tus últimas experiencias y las aptitudes/competencias que tienes añadidas.</span>
+    </div>
+
+    <div class="field">
+      <label for="linkedinContent">Contenido del perfil de LinkedIn <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">(recomendado)</span></label>
+      <textarea id="linkedinContent" class="input" rows="7" placeholder="Titular: Director Comercial | Crecimiento B2B | SaaS&#10;&#10;Acerca de: [tu extracto]&#10;&#10;Experiencia: [descripción de cada puesto con logros]&#10;&#10;Aptitudes: [lista de competencias]" style="resize:vertical;line-height:1.6"></textarea>
+      <p class="field-hint">Describe también si tienes: foto de perfil y tipo (formal/informal/playa…), banner personalizado, multimedia en experiencias, recomendaciones.</p>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <button class="btn-primary" id="analyzeBtn" onclick="startAnalysis()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Analizar mi CV y LinkedIn
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="spinner"></div>
+    <p class="loading-text">Analizando tu perfil…</p>
+    <p class="loading-sub">Claude está revisando tu CV y LinkedIn con criterios de reclutador senior</p>
+    <div class="loading-steps">
+      <div class="loading-step" id="lstep1"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><circle cx="8" cy="8" r="4"/></svg>Extrayendo texto del CV</div>
+      <div class="loading-step" id="lstep2"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><circle cx="8" cy="8" r="4"/></svg>Registrando tus datos</div>
+      <div class="loading-step" id="lstep3"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><circle cx="8" cy="8" r="4"/></svg>Enviando a Claude para análisis</div>
+      <div class="loading-step" id="lstep4"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><circle cx="8" cy="8" r="4"/></svg>Generando informe detallado</div>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS ══ -->
+  <div class="results-wrap" id="resultsWrap">
+
+    <!-- Registro confirmado -->
+    <div class="success-banner" id="successBanner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      <div>
+        <div class="success-banner-title">Informe generado</div>
+        <div class="success-banner-desc" id="successDesc">Tu análisis está listo. Te hemos enviado una copia a tu correo.</div>
+      </div>
+    </div>
+
+    <!-- Puntuación global -->
+    <div class="score-header">
+      <div class="score-circle">
+        <span class="num" id="globalScore">—</span>
+        <span class="den">/10</span>
+      </div>
+      <div class="score-info">
+        <div class="candidate-name" id="candidateName"></div>
+        <div class="score-title">Puntuación global del perfil</div>
+        <div class="score-verdict" id="scoreVerdict"></div>
+      </div>
+    </div>
+
+    <!-- SCORES GRID -->
+    <div class="scores-grid" id="scoresGrid">
+      <div class="score-card">
+        <div class="score-card-header">
+          <span class="score-card-label">Compatibilidad ATS</span>
+          <span class="score-badge" id="atsBadge">—</span>
+        </div>
+        <div class="score-bar"><div class="score-bar-fill" id="atsBar" style="width:0%"></div></div>
+        <div class="score-card-comment" id="atsComment"></div>
+        <div class="subcriteria" id="atsDetails"></div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-header">
+          <span class="score-card-label">Calidad del CV</span>
+          <span class="score-badge" id="cvBadge">—</span>
+        </div>
+        <div class="score-bar"><div class="score-bar-fill" id="cvBar" style="width:0%"></div></div>
+        <div class="score-card-comment" id="cvComment"></div>
+        <div class="subcriteria" id="cvDetails"></div>
+      </div>
+      <div class="score-card" id="liCard" style="display:none">
+        <div class="score-card-header">
+          <span class="score-card-label">Perfil de LinkedIn</span>
+          <span class="score-badge" id="liBadge">—</span>
+        </div>
+        <div class="score-bar"><div class="score-bar-fill" id="liBar" style="width:0%"></div></div>
+        <div class="score-card-comment" id="liComment"></div>
+        <div class="subcriteria" id="liDetails"></div>
+      </div>
+    </div>
+
+    <!-- MEJORAS -->
+    <div class="card">
+      <div class="section-title">Top mejoras prioritarias</div>
+      <div class="mejoras-list" id="mejorasList"></div>
+    </div>
+
+    <!-- FORTALEZAS -->
+    <div class="card">
+      <div class="section-title">Puntos fuertes</div>
+      <div class="fortalezas-list" id="fortalezasList"></div>
+    </div>
+
+    <!-- ══ SERVICIOS DEL MARKETPLACE ══ -->
+    <div class="services-section" id="servicesSection">
+      <p class="services-eyebrow">Siguiente paso</p>
+      <h2 class="services-title">Servicios recomendados para ti</h2>
+      <p class="services-sub" id="servicesIntro">Basándonos en tu análisis, estos son los servicios de Crearte Match® que más impacto tendrán en tu candidatura.</p>
+      <div class="services-grid" id="servicesGrid"></div>
+      <div class="svc-rec-cta">
+        <a href="marketplace.html" class="btn-outline-gold">Ver todos los servicios del marketplace</a>
+      </div>
+    </div>
+
+    <div class="reset-wrap">
+      <button class="btn-secondary" onclick="resetForm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.15"/></svg>
+        Analizar otro CV
+      </button>
+    </div>
+
+  </div><!-- /results-wrap -->
+</div><!-- /main -->
+
+<script>
+// ── PROXY (Google Apps Script) ───────────────────
+// La API Key de Anthropic vive en el Apps Script, no aquí.
+// Cambia SECRET si quieres renovar la contraseña interna.
+const PROXY_URL = 'https://script.google.com/macros/s/AKfycbxr5YVklT9DaOyQtQH_pDIjf87DU_kVRQRuhst25-fZK2RvmeyRbuVDxe8dLJqNsPIkJg/exec';
+const SECRET    = 'crearte-match-2025';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let cvFile = null;
+
+// (API key management removed — key lives only in Apps Script)
+
+// ── FILE HANDLING ────────────────────────────────
+function handleCVFile(file) {
+  if (!file) return;
+  if (file.type !== 'application/pdf') { showError('Solo se admiten archivos PDF.'); return; }
+  if (file.size > 10 * 1024 * 1024) { showError('El archivo no puede superar 10 MB.'); return; }
+  cvFile = file;
+  document.getElementById('cvZone').classList.add('has-file');
+  const fn = document.getElementById('cvFilename');
+  fn.textContent = '✓ ' + file.name;
+  fn.style.display = 'block';
+  hideError();
+}
+
+(function(){
+  const zone = document.getElementById('cvZone');
+  const input = document.getElementById('cvInput');
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); handleCVFile(e.dataTransfer.files[0]); });
+  input.addEventListener('change', e => handleCVFile(e.target.files[0]));
+})();
+
+// ── PDF EXTRACTION ───────────────────────────────
+async function extractPDFText(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(it => it.str).join(' ') + '\n\n';
+  }
+  return text.trim();
+}
+
+// ── MAIN ANALYSIS ────────────────────────────────
+async function startAnalysis() {
+  hideError();
+
+  const nombre    = document.getElementById('inputNombre').value.trim();
+  const apellidos = document.getElementById('inputApellidos').value.trim();
+  const email     = document.getElementById('inputEmail').value.trim();
+
+  if (!nombre)    { showError('Introduce tu nombre.'); return; }
+  if (!apellidos) { showError('Introduce tus apellidos.'); return; }
+  if (!email || !email.includes('@')) { showError('Introduce un correo electrónico válido.'); return; }
+  if (!cvFile)    { showError('Sube tu CV en PDF para continuar.'); return; }
+
+  const linkedinUrl     = document.getElementById('linkedinUrl').value.trim();
+  const linkedinContent = document.getElementById('linkedinContent').value.trim();
+  const hasLinkedin     = linkedinContent.length > 20 || linkedinUrl.length > 10;
+
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('loadingWrap').classList.add('visible');
+
+  // Step 1 – PDF extraction (client-side)
+  setLStep(1);
+  let cvText;
+  try {
+    cvText = await extractPDFText(cvFile);
+    if (!cvText || cvText.length < 50) throw new Error('No se pudo extraer texto del PDF. ¿Es un escaneado sin OCR?');
+  } catch(err) {
+    showFormError('Error al leer el PDF: ' + err.message);
+    return;
+  }
+
+  // Steps 2-4 – Proxy handles registration + Claude call
+  setLStep(2);
+  let resultJson;
+  try {
+    // Small delay so the user sees step 2
+    await new Promise(r => setTimeout(r, 600));
+    setLStep(3);
+
+    const resp = await fetch(PROXY_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        secret:          SECRET,
+        nombre, apellidos, email,
+        linkedin_url:    linkedinUrl,
+        cvText:          cvText.slice(0, 14000),
+        linkedinContent: linkedinContent.slice(0, 5000),
+        hasLinkedin
+      })
+    });
+
+    if (!resp.ok) throw new Error(`Error del servidor: ${resp.status}`);
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+    resultJson = data.result;
+
+  } catch(err) {
+    showFormError('Error al analizar: ' + err.message +
+      (err.message.includes('fetch') ? ' — Comprueba tu conexión.' : ''));
+    return;
+  }
+
+  setLStep(4);
+  document.getElementById('loadingWrap').classList.remove('visible');
+  renderResults(resultJson, `${nombre} ${apellidos}`, email, hasLinkedin);
+}
+
+// ── PROMPT BUILDERS (kept here as reference; Apps Script has its own copy) ──
+function buildSystemPrompt(hasLinkedin) {
+  return `Eres un experto senior en reclutamiento y selección con 15 años de experiencia en el mercado español e internacional. Conoces en profundidad los sistemas ATS, la psicología del reclutador y las mejores prácticas de LinkedIn.
+
+CRITERIOS DE EVALUACIÓN DEL CV:
+
+1. COMPATIBILIDAD ATS
+   • Formato columna ÚNICA — ninguna tabla, columna paralela, caja de texto flotante ni header/footer decorativo
+   • Encabezados de sección estándar en negrita (Experiencia Profesional, Formación, Idiomas, Habilidades)
+   • Fechas en formato numérico o texto simple (ej. enero 2021 – marzo 2023)
+   • Sin imágenes, iconos incrustados en el texto, gráficas de barras de habilidades
+   • Fuentes estándar (Arial, Calibri, Times New Roman, Georgia)
+   • Extensión: 1 página para <5 años; 2 páginas para perfiles senior/ejecutivo
+
+2. ESTRUCTURA OBLIGATORIA DEL CV
+   • NOMBRE completo en tamaño grande
+   • Debajo del nombre: TÍTULO DEL ÚLTIMO PUESTO (cargo actual o más reciente)
+   • Justo debajo del título: RESUMEN/PERFIL de exactamente 2-3 líneas que identifique quién es, en qué es experto y qué valor aporta
+   • Datos de contacto: email, teléfono, LinkedIn, ciudad
+   • Experiencia profesional: empresa, cargo, fechas, y para cada puesto:
+     - LOGROS CUANTIFICABLES (no solo responsabilidades). Ej: "Incrementé ventas un 34%" en lugar de "Responsable de ventas"
+     - Verbos de acción en pasado: lideré, implementé, reduje, aumenté, gestioné...
+   • Formación académica
+   • IDIOMAS con nivel MCER oficial: A1, A2, B1, B2, C1, C2 o Nativo (nunca "básico", "avanzado", "alto", "fluido")
+   • Habilidades/competencias técnicas
+
+3. CALIDAD GENERAL
+   • Coherencia de fechas (sin huecos sin explicar >6 meses)
+   • Sin errores ortográficos o gramaticales
+   • Consistencia visual (mismo formato en todos los puestos)
+
+${hasLinkedin ? `CRITERIOS DE EVALUACIÓN DE LINKEDIN:
+
+1. FOTO DE PERFIL
+   • Plano frontal, mirando directamente a cámara
+   • Fondo suave, neutro o borroso (no blanco puro ni oscuro total)
+   • Sonrisa natural sin dientes o con dientes pero discreta — NO sonrisa exagerada
+   • Ropa profesional o business casual
+   • PENALIZAR FUERTE: fotos en playa, brindando, en fiestas, vacaciones, fotos en grupo, fotos informales, fotos de perfil de redes sociales personales, selfies casuales
+   • Iluminación correcta, imagen nítida
+
+2. BANNER/FONDO
+   • Banner personalizado y profesional (no el azul por defecto de LinkedIn)
+   • Relevante para el sector o la propuesta de valor del profesional
+   • Puede incluir logo empresa, lema profesional, imagen corporativa
+
+3. TITULAR (headline)
+   • Más allá del simple cargo: incluir propuesta de valor, sector, especialidad
+   • Máx. 220 caracteres, con keywords relevantes para recruiters
+   • Ej correcto: "Director Comercial | Crecimiento B2B | SaaS & Tech | +15M€ gestionados"
+
+4. EXTRACTO / ABOUT ME
+   • Mínimo 3 párrafos bien desarrollados
+   • Párrafo 1: quién eres y en qué eres experto
+   • Párrafo 2: tus logros más relevantes con datos
+   • Párrafo 3: qué buscas o qué ofreces (call to action)
+   • Keywords del sector para aparecer en búsquedas
+
+5. EXPERIENCIA EN LINKEDIN
+   • Cada puesto con descripción propia (no solo cargo y empresa)
+   • LOGROS cuantificables igual que en el CV
+   • COMPETENCIAS y APTITUDES específicas de cada puesto (no genéricas)
+   • MULTIMEDIA en cada experiencia: documentos, presentaciones, vídeos, proyectos o artículos relevantes para ese puesto
+   • Penalizar fuertemente las experiencias vacías sin descripción
+
+6. SECCIÓN DE APTITUDES/SKILLS
+   • Mínimo 10 aptitudes añadidas
+   • Ordenadas por relevancia, con validaciones de otros
+
+7. COMPLETITUD
+   • Foto, banner, titular, about, experiencias con descripción, formación, aptitudes, recomendaciones` : ''}
+
+Devuelve ÚNICAMENTE el siguiente JSON válido, sin texto antes ni después del JSON:
+
+{
+  "puntuacion_global": <número 1-10>,
+  "veredicto": "<frase de 15-25 palabras que resume el estado del perfil>",
+  "ats": {
+    "puntuacion": <1-10>,
+    "resumen": "<1 frase diagnóstico>",
+    "detalles": [
+      {"nombre": "Columna única (sin tablas/columnas)", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Estructura y encabezados de sección", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Limpieza técnica (fuentes, fechas, imágenes)", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Extensión adecuada al perfil", "puntuacion": <1-10>, "comentario": "<texto concreto>"}
+    ]
+  },
+  "cv": {
+    "puntuacion": <1-10>,
+    "resumen": "<1 frase diagnóstico>",
+    "detalles": [
+      {"nombre": "Título del puesto bajo el nombre", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Resumen/Perfil de 2-3 líneas", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Logros cuantificables (no solo responsabilidades)", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Idiomas con nivel MCER (A1-C2)", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Formato, redacción y completitud", "puntuacion": <1-10>, "comentario": "<texto concreto>"}
+    ]
+  },
+  ${hasLinkedin ? `"linkedin": {
+    "puntuacion": <1-10>,
+    "resumen": "<1 frase diagnóstico>",
+    "detalles": [
+      {"nombre": "Foto de perfil (profesional, frontal, fondo neutro)", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Banner personalizado y relevante", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Titular diferenciador con keywords", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Extracto / About Me desarrollado", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Experiencias con logros, aptitudes y multimedia", "puntuacion": <1-10>, "comentario": "<texto concreto>"},
+      {"nombre": "Aptitudes/Skills y completitud general", "puntuacion": <1-10>, "comentario": "<texto concreto>"}
+    ]
+  },` : '"linkedin": null,'}
+  "mejoras_prioritarias": [
+    {"titulo": "<corto>", "descripcion": "<accionable y específico>", "impacto": "alto"},
+    {"titulo": "<corto>", "descripcion": "<accionable y específico>", "impacto": "alto"},
+    {"titulo": "<corto>", "descripcion": "<accionable y específico>", "impacto": "medio"},
+    {"titulo": "<corto>", "descripcion": "<accionable y específico>", "impacto": "medio"},
+    {"titulo": "<corto>", "descripcion": "<accionable y específico>", "impacto": "bajo"}
+  ],
+  "puntos_fuertes": [
+    "<fortaleza concreta 1>",
+    "<fortaleza concreta 2>",
+    "<fortaleza concreta 3>"
+  ]
+}`;
+}
+
+function buildUserMessage(cvText, linkedinUrl, linkedinContent, hasLinkedin) {
+  return `Analiza este perfil profesional:
+
+═══ CV (texto extraído del PDF) ═══
+${cvText.slice(0, 14000)}
+
+${linkedinUrl ? `═══ URL LinkedIn ═══\n${linkedinUrl}\n` : ''}
+${hasLinkedin && linkedinContent ? `═══ Contenido del perfil de LinkedIn ═══\n${linkedinContent.slice(0, 5000)}` : ''}`;
+}
+
+// ── RENDER RESULTS ───────────────────────────────
+function renderResults(data, fullName, email, hasLinkedin) {
+  document.getElementById('resultsWrap').classList.add('visible');
+  document.getElementById('candidateName').textContent = fullName.toUpperCase();
+  document.getElementById('globalScore').textContent = data.puntuacion_global;
+  document.getElementById('scoreVerdict').textContent = data.veredicto || '';
+  document.getElementById('successDesc').textContent =
+    `Tu análisis está listo, ${fullName.split(' ')[0]}. Hemos registrado tus datos en ${email}.`;
+
+  renderScoreCard('ats', data.ats);
+  renderScoreCard('cv', data.cv);
+
+  if (hasLinkedin && data.linkedin) {
+    document.getElementById('liCard').style.display = 'block';
+    renderScoreCard('li', data.linkedin);
+  }
+
+  // Mejoras
+  const ml = document.getElementById('mejorasList');
+  ml.innerHTML = '';
+  (data.mejoras_prioritarias || []).forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'mejora-item impacto-' + (m.impacto || 'bajo');
+    d.innerHTML = `
+      <div class="mejora-header">
+        <span class="mejora-title">${esc(m.titulo)}</span>
+        <span class="mejora-tag ${esc(m.impacto)}">${esc(m.impacto)}</span>
+      </div>
+      <p class="mejora-desc">${esc(m.descripcion)}</p>`;
+    ml.appendChild(d);
+  });
+
+  // Fortalezas
+  const fl = document.getElementById('fortalezasList');
+  fl.innerHTML = '';
+  (data.puntos_fuertes || []).forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'fortaleza-item';
+    d.textContent = f;
+    fl.appendChild(d);
+  });
+
+  // Servicios recomendados
+  renderServices(data);
+
+  document.getElementById('resultsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderScoreCard(prefix, data) {
+  if (!data) return;
+  const s  = data.puntuacion;
+  const lv = s >= 7 ? 'high' : s >= 5 ? 'mid' : 'low';
+  document.getElementById(prefix + 'Badge').textContent    = s + '/10';
+  document.getElementById(prefix + 'Badge').className      = 'score-badge ' + lv;
+  document.getElementById(prefix + 'Bar').style.width      = (s * 10) + '%';
+  document.getElementById(prefix + 'Bar').className        = 'score-bar-fill ' + lv;
+  document.getElementById(prefix + 'Comment').textContent  = data.resumen || '';
+  const details = document.getElementById(prefix + 'Details');
+  details.innerHTML = '';
+  (data.detalles || []).forEach(d => {
+    const l = d.puntuacion >= 7 ? 'high' : d.puntuacion >= 5 ? 'mid' : 'low';
+    const row = document.createElement('div');
+    row.className = 'subcriterio';
+    row.innerHTML = `
+      <span class="subcriterio-score ${l}">${d.puntuacion}/10</span>
+      <div>
+        <div class="subcriterio-name">${esc(d.nombre)}</div>
+        <div class="subcriterio-comment">${esc(d.comentario)}</div>
+      </div>`;
+    details.appendChild(row);
+  });
+}
+
+// ── SERVICES RECOMMENDATION ──────────────────────
+function renderServices(data) {
+  const atsScore = data.ats?.puntuacion  ?? 10;
+  const cvScore  = data.cv?.puntuacion   ?? 10;
+  const liScore  = data.linkedin?.puntuacion ?? null;
+  const needsCV  = cvScore < 8 || atsScore < 8;
+  const needsLI  = liScore !== null && liScore < 8;
+
+  const allServices = [
+    {
+      id: 'cv-li-pack',
+      tag: 'Mejor valor',
+      name: 'CV + LinkedIn Pack',
+      tagline: 'Misma narrativa, misma marca. El pack que más confianza genera en recruiters.',
+      price: '350€',
+      condition: needsCV && needsLI,
+      highlight: true
+    },
+    {
+      id: 'cv-pro',
+      tag: 'CV',
+      name: 'CV Profesional Estratégico',
+      tagline: 'Tu CV pasa los filtros ATS y convence al humano que lo lea.',
+      price: '199€',
+      condition: needsCV && !needsLI,
+      highlight: needsCV && !needsLI
+    },
+    {
+      id: 'linkedin',
+      tag: 'LinkedIn',
+      name: 'LinkedIn Estratégico',
+      tagline: 'Tu perfil aparece cuando los recruiters buscan alguien como tú.',
+      price: '199€',
+      condition: needsLI && !needsCV,
+      highlight: needsLI && !needsCV
+    },
+    {
+      id: 'marca',
+      tag: 'Marca Personal',
+      name: 'Marca Personal para destacar tu candidatura',
+      tagline: 'Para quien quiere ser elegido antes de que abran el proceso.',
+      price: '299€',
+      condition: true,
+      highlight: false
+    },
+    {
+      id: 'entrevistas',
+      tag: 'Entrevistas',
+      name: 'Entrenamiento para Entrevistas',
+      tagline: '2h de coaching intensivo para dominar cualquier proceso de selección.',
+      price: '199€',
+      condition: true,
+      highlight: false
+    },
+    {
+      id: 'programa',
+      tag: 'Programa completo',
+      name: 'Programa Profesional',
+      tagline: 'Acompañamiento completo: CV, LinkedIn, entrevistas y estrategia de búsqueda.',
+      price: '1.100€',
+      oldPrice: '1.900€',
+      condition: data.puntuacion_global < 7,
+      highlight: false
+    }
+  ];
+
+  const toShow = allServices.filter(s => s.condition).slice(0, 4);
+  const grid   = document.getElementById('servicesGrid');
+  grid.innerHTML = '';
+
+  toShow.forEach(svc => {
+    const card = document.createElement('div');
+    card.className = 'svc-rec-card' + (svc.highlight ? ' highlight' : '');
+    card.innerHTML = `
+      <div class="svc-rec-info">
+        <div class="svc-rec-tag">${esc(svc.tag)}</div>
+        <div class="svc-rec-name">${esc(svc.name)}</div>
+        <div class="svc-rec-tagline">${esc(svc.tagline)}</div>
+      </div>
+      <div class="svc-rec-price-wrap">
+        ${svc.oldPrice ? `<span class="svc-rec-price-old">${esc(svc.oldPrice)}</span>` : ''}
+        <div class="svc-rec-price">${esc(svc.price)}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Personalise intro
+  const intro = document.getElementById('servicesIntro');
+  if (needsCV && needsLI) {
+    intro.textContent = 'Tu análisis muestra áreas de mejora tanto en el CV como en LinkedIn. Estos servicios tendrán el mayor impacto en tu visibilidad ante reclutadores.';
+  } else if (needsCV) {
+    intro.textContent = 'Tu LinkedIn tiene buen potencial pero el CV necesita trabajo. Estos servicios reforzarán tu candidatura de forma inmediata.';
+  } else if (needsLI) {
+    intro.textContent = 'Tu CV está bien orientado. El mayor potencial de mejora está en LinkedIn, donde los recruiters te buscan activamente.';
+  } else {
+    intro.textContent = 'Tu perfil está en buen estado. Estos servicios te ayudarán a dar el siguiente salto y diferenciarte del resto de candidatos.';
+  }
+}
+
+// ── HELPERS ──────────────────────────────────────
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function setLStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('lstep' + i);
+    if (!el) continue;
+    el.className = i < n ? 'loading-step done' : i === n ? 'loading-step active' : 'loading-step';
+  }
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = msg;
+  b.classList.add('visible');
+  b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function hideError() { document.getElementById('errorBox').classList.remove('visible'); }
+
+function showFormError(msg) {
+  document.getElementById('loadingWrap').classList.remove('visible');
+  document.getElementById('formCard').style.display = 'block';
+  showError(msg);
+}
+
+function resetForm() {
+  document.getElementById('resultsWrap').classList.remove('visible');
+  document.getElementById('formCard').style.display = 'block';
+  cvFile = null;
+  document.getElementById('cvZone').classList.remove('has-file');
+  document.getElementById('cvFilename').style.display = 'none';
+  document.getElementById('cvInput').value = '';
+  document.getElementById('linkedinUrl').value = '';
+  document.getElementById('linkedinContent').value = '';
+  document.getElementById('inputNombre').value = '';
+  document.getElementById('inputApellidos').value = '';
+  document.getElementById('inputEmail').value = '';
+  hideError();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init — no API key needed, proxy handles everything
+</script>
+</body>
+</html>

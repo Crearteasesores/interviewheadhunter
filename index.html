@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Susan — Entrenadora de Entrevistas STAR</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --navy: #0f2544;
+  --navy-mid: #1a3a6b;
+  --blue: #2563eb;
+  --blue-light: #3b82f6;
+  --steel: #4b6fa5;
+  --grey-dark: #1e293b;
+  --grey-mid: #475569;
+  --grey-light: #94a3b8;
+  --grey-bg: #f1f5f9;
+  --grey-border: #e2e8f0;
+  --white: #ffffff;
+  --green: #059669;
+  --green-light: #d1fae5;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --susan: #7c3aed;
+  --susan-light: #ede9fe;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg); color: var(--grey-dark); min-height: 100vh; }
+
+/* HEADER */
+.header { background: var(--navy); color: white; padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.header-brand { display: flex; align-items: center; gap: .75rem; font-size: 1rem; font-weight: 700; }
+.susan-avatar-sm { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--susan) 0%, #5b21b6 100%); display: flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 800; color: white; flex-shrink: 0; }
+.header-user { font-size: .78rem; color: var(--grey-light); display: flex; align-items: center; gap: .75rem; }
+.btn-logout { background: transparent; border: 1px solid rgba(255,255,255,.2); color: var(--grey-light); padding: .25rem .75rem; border-radius: 6px; cursor: pointer; font-size: .75rem; transition: all .2s; }
+.btn-logout:hover { border-color: white; color: white; }
+
+/* STEPS */
+.steps-bar { background: var(--navy-mid); padding: .6rem 1.5rem; display: flex; gap: 0; overflow-x: auto; }
+.step-pill { display: flex; align-items: center; gap: .4rem; padding: .35rem .9rem; border-radius: 20px; font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.35); white-space: nowrap; transition: all .3s; }
+.step-pill.active { background: var(--blue); color: white; }
+.step-pill.done { color: rgba(255,255,255,.6); }
+.step-num { width: 18px; height: 18px; background: rgba(255,255,255,.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .6rem; }
+.step-pill.done .step-num { background: var(--green); }
+.step-arr { color: rgba(255,255,255,.2); margin: 0 .2rem; font-size: .8rem; }
+
+/* MAIN */
+.main { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* CARD */
+.card { background: white; border-radius: 12px; border: 1px solid var(--grey-border); padding: 1.75rem; margin-bottom: 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.card-title { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: .4rem; }
+.card-sub { font-size: .85rem; color: var(--grey-mid); margin-bottom: 1.25rem; }
+
+/* LOGIN */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1e40af 100%); padding: 2rem; }
+.login-box { background: white; border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.3); text-align: center; }
+.susan-avatar-lg { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--susan) 0%, #5b21b6 100%); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: white; margin: 0 auto 1rem; box-shadow: 0 8px 24px rgba(124,58,237,.4); }
+.login-box h1 { font-size: 1.5rem; font-weight: 800; color: var(--navy); }
+.login-box p { font-size: .85rem; color: var(--grey-mid); margin: .25rem 0 1.75rem; }
+.login-input { width: 100%; padding: .75rem 1rem; border: 1.5px solid var(--grey-border); border-radius: 8px; font-size: .95rem; outline: none; margin-bottom: .75rem; transition: border-color .2s; }
+.login-input:focus { border-color: var(--susan); }
+.login-error { background: var(--red-light); color: var(--red); padding: .65rem 1rem; border-radius: 8px; font-size: .82rem; margin-bottom: .75rem; display: none; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.4rem; border-radius: 8px; font-size: .88rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+.btn-navy { background: var(--navy); color: white; }
+.btn-navy:hover:not(:disabled) { background: var(--navy-mid); }
+.btn-susan { background: var(--susan); color: white; }
+.btn-susan:hover:not(:disabled) { background: #6d28d9; }
+.btn-secondary { background: var(--grey-bg); color: var(--grey-dark); border: 1px solid var(--grey-border); }
+.btn-secondary:hover:not(:disabled) { background: var(--grey-border); }
+.btn-green { background: var(--green); color: white; }
+.btn-full { width: 100%; justify-content: center; }
+.btn-sm { padding: .45rem .9rem; font-size: .78rem; }
+
+/* UPLOAD */
+.upload-zone { border: 2px dashed var(--grey-border); border-radius: 10px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all .2s; background: var(--grey-bg); }
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--blue); background: #eff6ff; }
+.upload-zone.has-file { border-color: var(--green); background: var(--green-light); }
+.upload-icon { font-size: 1.75rem; margin-bottom: .4rem; }
+.upload-text { font-size: .82rem; color: var(--grey-mid); }
+.upload-ok { font-size: .82rem; font-weight: 600; color: var(--green); }
+
+/* COMPARE TABLE */
+.compare-table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .82rem; }
+.compare-table th { padding: .6rem .9rem; text-align: left; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.th-star { background: var(--navy); color: white; border-radius: 8px 0 0 0; }
+.th-med { background: #64748b; color: white; border-radius: 0 8px 0 0; }
+.compare-table td { padding: .65rem .9rem; border-bottom: 1px solid var(--grey-border); vertical-align: top; line-height: 1.5; }
+.td-star { background: #f0f7ff; color: var(--navy); }
+.td-med { background: #f8fafc; color: var(--grey-mid); }
+.compare-table tr:last-child td { border-bottom: none; }
+.sc { display: inline-flex; align-items: center; gap: .2rem; padding: .15rem .5rem; border-radius: 5px; font-size: .7rem; font-weight: 700; }
+.sc-S { background: #dbeafe; color: #1e40af; }
+.sc-T { background: #e0e7ff; color: #3730a3; }
+.sc-A { background: #fef3c7; color: #92400e; }
+.sc-R { background: #d1fae5; color: #065f46; }
+.sc-R.miss { background: var(--red-light); color: var(--red); }
+
+/* SUSAN CHAT */
+.susan-intro { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem; }
+.susan-bubble { background: var(--susan-light); border: 1px solid #c4b5fd; border-radius: 0 12px 12px 12px; padding: 1rem 1.25rem; font-size: .9rem; line-height: 1.6; color: var(--grey-dark); flex: 1; }
+.susan-bubble strong { color: var(--susan); }
+
+/* INTERVIEW SCREEN */
+.interview-wrap { display: flex; flex-direction: column; gap: 1rem; }
+
+.susan-question-card { background: var(--navy); color: white; border-radius: 12px; padding: 1.5rem; display: flex; gap: 1rem; align-items: flex-start; }
+.sq-meta { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--grey-light); margin-bottom: .4rem; }
+.sq-text { font-size: 1rem; font-weight: 600; line-height: 1.55; }
+.sq-hint { margin-top: .75rem; padding: .5rem .75rem; background: rgba(255,255,255,.08); border-radius: 6px; font-size: .78rem; color: rgba(255,255,255,.65); }
+
+/* ANSWER AREA */
+.answer-card { background: white; border-radius: 12px; border: 1px solid var(--grey-border); padding: 1.25rem; }
+.answer-label { font-size: .78rem; font-weight: 700; color: var(--grey-mid); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .75rem; }
+.answer-textarea { width: 100%; min-height: 130px; padding: .9rem 1rem; border: 1.5px solid var(--grey-border); border-radius: 8px; font-size: .9rem; font-family: inherit; line-height: 1.6; resize: vertical; outline: none; transition: border-color .2s; }
+.answer-textarea:focus { border-color: var(--blue); }
+.answer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; gap: .75rem; flex-wrap: wrap; }
+.answer-hint { font-size: .75rem; color: var(--grey-light); }
+
+/* MIC BUTTON */
+.mic-btn { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: all .2s; flex-shrink: 0; }
+.mic-btn.idle { background: var(--grey-bg); border: 2px solid var(--grey-border); }
+.mic-btn.listening { background: var(--red); box-shadow: 0 0 0 6px rgba(220,38,38,.2); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 6px rgba(220,38,38,.2)} 50%{box-shadow:0 0 0 12px rgba(220,38,38,.05)} }
+
+/* FEEDBACK */
+.feedback-card { background: white; border-radius: 12px; border: 1px solid var(--grey-border); padding: 1.25rem; }
+.fb-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.fb-title { font-size: .95rem; font-weight: 700; color: var(--navy); }
+.score-circle { width: 56px; height: 56px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; }
+.sc-low { background: var(--red-light); color: var(--red); }
+.sc-mid { background: var(--amber-light); color: var(--amber); }
+.sc-good { background: #dbeafe; color: var(--blue); }
+.sc-great { background: var(--green-light); color: var(--green); }
+.star-diag { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.fb-section { border-radius: 8px; padding: 1rem; margin-bottom: .75rem; }
+.fb-s-ok { background: var(--green-light); border-left: 3px solid var(--green); }
+.fb-s-warn { background: var(--amber-light); border-left: 3px solid var(--amber); }
+.fb-s-info { background: #eff6ff; border-left: 3px solid var(--blue); }
+.fb-s-next { background: #f8fafc; border-left: 3px solid var(--grey-border); }
+.fb-section h4 { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; }
+.fb-s-ok h4 { color: var(--green); }
+.fb-s-warn h4 { color: var(--amber); }
+.fb-s-info h4 { color: var(--blue); }
+.fb-s-next h4 { color: var(--grey-mid); }
+.fb-section p { font-size: .85rem; line-height: 1.6; }
+
+/* PROGRESS BAR */
+.q-progress { background: var(--grey-border); height: 4px; border-radius: 2px; margin-bottom: 1rem; }
+.q-progress-fill { height: 100%; border-radius: 2px; background: var(--susan); transition: width .4s; }
+
+/* LEVEL BADGE */
+.level-tag { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem; border-radius: 20px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .75rem; }
+.lt-1 { background: #dbeafe; color: #1e40af; }
+.lt-2 { background: #ede9fe; color: #5b21b6; }
+.lt-3 { background: var(--amber-light); color: #92400e; }
+
+/* ARSENAL */
+.story-card { border: 1px solid var(--grey-border); border-radius: 10px; padding: 1.1rem; margin-bottom: .9rem; }
+.story-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .7rem; }
+.story-title { font-size: .9rem; font-weight: 700; color: var(--navy); }
+.strength-tag { padding: .18rem .55rem; border-radius: 5px; font-size: .68rem; font-weight: 700; text-transform: uppercase; }
+.st-alta { background: var(--green-light); color: var(--green); }
+.st-media { background: var(--amber-light); color: var(--amber); }
+.st-baja { background: var(--red-light); color: var(--red); }
+.story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.story-comp { font-size: .78rem; color: var(--grey-mid); line-height: 1.5; }
+.tag { display: inline-block; padding: .15rem .5rem; background: #dbeafe; color: #1e40af; border-radius: 5px; font-size: .7rem; font-weight: 600; margin: .15rem; }
+
+/* REPORT */
+.report-cover { background: var(--navy); color: white; border-radius: 12px; padding: 1.75rem 2rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.score-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .65rem; }
+.score-bar-wrap { flex: 1; height: 7px; background: var(--grey-border); border-radius: 4px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 4px; background: var(--blue); }
+
+/* MISC */
+.alert { padding: .9rem 1rem; border-radius: 8px; font-size: .85rem; margin-bottom: 1rem; }
+.alert-info { background: #eff6ff; color: #1e40af; border-left: 4px solid var(--blue); }
+.alert-warn { background: var(--amber-light); color: #92400e; border-left: 4px solid var(--amber); }
+.divider { border: none; border-top: 1px solid var(--grey-border); margin: 1.25rem 0; }
+.flex { display: flex; } .gap-1 { gap: .5rem; } .gap-2 { gap: 1rem; }
+.mt-1 { margin-top: .5rem; } .mt-2 { margin-top: 1rem; }
+.mb-1 { margin-bottom: .5rem; } .mb-2 { margin-bottom: 1rem; }
+.text-sm { font-size: .85rem; } .text-xs { font-size: .75rem; }
+.text-grey { color: var(--grey-mid); } .text-navy { color: var(--navy); }
+.font-bold { font-weight: 700; }
+.justify-between { justify-content: space-between; }
+.items-center { align-items: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media(max-width:600px){ .grid-2{ grid-template-columns:1fr; } .story-grid{ grid-template-columns:1fr; } }
+
+/* ── EXECUTIVE REPORT ── */
+.rep-hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 55%, #24437a 100%); border-radius: 16px; padding: 2rem 2rem 1.75rem; margin-bottom: 1.25rem; color: white; position: relative; overflow: hidden; }
+.rep-hero::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; border-radius:50%; background:radial-gradient(circle, rgba(124,58,237,.35), transparent 70%); }
+.rep-hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; position:relative; }
+.rep-badge { display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .75rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; }
+.rep-hero-title { font-size:1.3rem; font-weight:800; margin-top:.6rem; }
+.rep-hero-sub { font-size:.82rem; color:rgba(255,255,255,.65); margin-top:.2rem; }
+.rep-hero-body { display:flex; align-items:center; gap:1.75rem; margin-top:1.5rem; flex-wrap:wrap; position:relative; }
+.rep-donut { width:108px; height:108px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; background: conic-gradient(var(--donut-color, #22c55e) calc(var(--pct,0) * 1%), rgba(255,255,255,.15) 0); }
+.rep-donut-inner { width:82px; height:82px; border-radius:50%; background: var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.rep-donut-inner b { font-size:1.5rem; line-height:1; }
+.rep-donut-inner span { font-size:.62rem; color:rgba(255,255,255,.6); margin-top:.15rem; }
+.rep-hero-desc { font-size:.85rem; color:rgba(255,255,255,.85); max-width:420px; line-height:1.55; }
+
+.rep-section-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--grey-light); margin-bottom:.9rem; }
+
+/* Radar chart */
+.rep-radar-wrap { display:flex; align-items:center; gap:2rem; flex-wrap:wrap; }
+.rep-radar-legend { flex:1; min-width:180px; display:flex; flex-direction:column; gap:.6rem; }
+.rep-radar-legend-item { display:flex; align-items:center; gap:.6rem; font-size:.82rem; }
+.rep-radar-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.rep-radar-legend-item b { color:var(--navy); margin-left:auto; }
+
+/* Level score bars, upgraded */
+.rep-level-row { display:flex; align-items:center; gap:1rem; margin-bottom:1.1rem; }
+.rep-level-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex-shrink:0; }
+.rep-level-info { flex:1; min-width:0; }
+.rep-level-name { font-size:.85rem; font-weight:700; color:var(--navy); margin-bottom:.3rem; }
+.rep-level-bar-wrap { height:9px; background:var(--grey-border); border-radius:5px; overflow:hidden; }
+.rep-level-bar-fill { height:100%; border-radius:5px; background:linear-gradient(90deg, var(--blue-light), var(--susan)); }
+.rep-level-score { min-width:34px; text-align:right; font-weight:800; color:var(--navy); font-size:.95rem; }
+
+/* Icon cards (fortalezas/areas) */
+.rep-icon-card { display:flex; gap:.65rem; padding:.75rem .85rem; border-radius:10px; margin-bottom:.6rem; font-size:.84rem; line-height:1.45; border-left:3px solid; }
+.rep-icon-card.good { background: var(--green-light); border-color: var(--green); color: #065f46; }
+.rep-icon-card.warn { background: var(--amber-light); border-color: var(--amber); color: #92400e; }
+.rep-empty-note { font-size:.82rem; color:var(--grey-light); font-style:italic; }
+
+/* Pull quote */
+.rep-quote { background: var(--navy); color:white; border-radius:14px; padding:1.6rem 1.8rem; position:relative; }
+.rep-quote-mark { font-size:2.4rem; color:var(--susan-light); opacity:.5; line-height:1; margin-bottom:.25rem; font-weight:900; }
+.rep-quote p { font-size:.92rem; line-height:1.7; color:rgba(255,255,255,.92); }
+
+/* Recommendation cards */
+.rep-rec-card { display:flex; gap:.9rem; padding:1rem; border-radius:10px; background:var(--grey-bg); margin-bottom:.75rem; align-items:flex-start; }
+.rep-rec-num { min-width:30px; height:30px; background:var(--navy); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; flex-shrink:0; }
+.rep-rec-tags { display:flex; gap:.4rem; margin:.3rem 0 .5rem; flex-wrap:wrap; }
+.rep-chip { font-size:.68rem; font-weight:700; padding:.15rem .55rem; border-radius:10px; text-transform:uppercase; letter-spacing:.02em; }
+.rep-chip-cat { background:var(--susan-light); color:#5b21b6; }
+.rep-chip-prio-alta { background:var(--red-light); color:var(--red); }
+.rep-chip-prio-media { background:var(--amber-light); color:var(--amber); }
+.rep-rec-action { display:flex; gap:.5rem; margin-top:.55rem; padding:.6rem .7rem; background:white; border-radius:8px; border:1px dashed var(--grey-border); font-size:.78rem; color:var(--grey-mid); }
+
+/* Plan roadmap (replaces plain checklist) */
+.rep-roadmap { position:relative; padding-left:1.6rem; }
+.rep-roadmap::before { content:''; position:absolute; left:9px; top:6px; bottom:6px; width:2px; background:var(--grey-border); }
+.rep-roadmap-item { position:relative; margin-bottom:1.1rem; }
+.rep-roadmap-item:last-child { margin-bottom:0; }
+.rep-roadmap-dot { position:absolute; left:-1.6rem; top:2px; width:20px; height:20px; border-radius:50%; background:var(--susan); color:white; display:flex; align-items:center; justify-content:center; font-size:.68rem; font-weight:800; }
+.rep-roadmap-fase { font-size:.82rem; font-weight:700; color:var(--navy); margin-bottom:.15rem; }
+.rep-roadmap-desc { font-size:.82rem; color:var(--grey-mid); line-height:1.5; }
+
+/* Per-phase accordion */
+.rep-accordion { border:1px solid var(--grey-border); border-radius:10px; margin-bottom:.75rem; overflow:hidden; }
+.rep-accordion-head { display:flex; align-items:center; gap:.75rem; padding:.9rem 1rem; cursor:pointer; background:white; user-select:none; }
+.rep-accordion-head:hover { background: var(--grey-bg); }
+.rep-accordion-body { display:none; padding:0 1rem 1.1rem; }
+.rep-accordion.open .rep-accordion-body { display:block; }
+.rep-accordion.open .rep-accordion-chevron { transform:rotate(90deg); }
+.rep-accordion-chevron { margin-left:auto; transition:transform .15s; color:var(--grey-light); }
+
+/* LOADING */
+.loading-overlay { position: fixed; inset: 0; background: rgba(15,37,68,.7); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+.loading-overlay.active { display: flex; }
+.loading-box { background: white; border-radius: 14px; padding: 2rem 2.5rem; text-align: center; min-width: 220px; }
+.spinner { width: 36px; height: 36px; border: 3px solid rgba(0,0,0,.1); border-top-color: var(--susan); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto .75rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-box p { font-size: .88rem; color: var(--grey-mid); }
+
+/* LEVEL REPORT MODAL */
+.level-report-overlay { position: fixed; inset: 0; background: rgba(15,37,68,.75); display: none; align-items: center; justify-content: center; z-index: 1001; backdrop-filter: blur(4px); padding: 1.5rem; }
+.level-report-overlay.active { display: flex; }
+.level-report-box { background: white; border-radius: 16px; padding: 1.75rem; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; }
+.level-report-box h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: .25rem; }
+.level-report-box .lr-sub { font-size: .82rem; color: var(--grey-mid); margin-bottom: 1rem; }
+.lr-score-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.lr-score-circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem; flex-shrink: 0; }
+.lr-block { margin-bottom: 1rem; }
+.lr-block h4 { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--grey-mid); margin-bottom: .4rem; }
+.lr-block p, .lr-block div { font-size: .88rem; color: var(--grey-dark); line-height: 1.5; }
+.lr-item { display: flex; gap: .4rem; margin-bottom: .3rem; }
+
+/* LISTENING INDICATOR */
+.listening-indicator { display: none; align-items: center; gap: .5rem; padding: .5rem .9rem; background: var(--red-light); border-radius: 20px; font-size: .78rem; color: var(--red); font-weight: 600; }
+.listening-indicator.active { display: flex; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p id="loadingText">Cargando...</p>
+  </div>
+</div>
+
+<div class="level-report-overlay" id="levelReportOverlay">
+  <div class="level-report-box" id="levelReportBox">
+    <!-- filled by renderLevelReport() -->
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="susan-avatar-lg">S</div>
+      <h1>Hola, soy Susan</h1>
+      <p>Tu entrenadora de entrevistas STAR.<br>Introduce tu email para acceder.</p>
+      <input type="email" class="login-input" id="loginEmail" placeholder="tu@email.com">
+      <div class="login-error" id="loginError"></div>
+      <button class="btn btn-susan btn-full" onclick="doLogin()">Acceder →</button>
+      <p style="font-size:.72rem;color:var(--grey-light);margin-top:.9rem;">Solo usuarios autorizados</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appWrapper" style="display:none;">
+  <div class="header">
+    <div class="header-brand">
+      <div class="susan-avatar-sm">S</div>
+      Susan — Entrenadora STAR
+    </div>
+    <div class="header-user">
+      <span id="headerEmail"></span>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="steps-bar" id="stepsBar">
+    <div class="step-pill active" id="pill-intro"><span class="step-num">1</span>Metodología</div>
+    <span class="step-arr">›</span>
+    <div class="step-pill" id="pill-docs"><span class="step-num">2</span>Documentos</div>
+    <span class="step-arr">›</span>
+    <div class="step-pill" id="pill-arsenal"><span class="step-num">3</span>Arsenal STAR</div>
+    <span class="step-arr">›</span>
+    <div class="step-pill" id="pill-level1"><span class="step-num">4</span>Recruiter</div>
+    <span class="step-arr">›</span>
+    <div class="step-pill" id="pill-level2"><span class="step-num">5</span>RRHH/Área</div>
+    <span class="step-arr">›</span>
+    <div class="step-pill" id="pill-level3"><span class="step-num">6</span>Dirección</div>
+    <span class="step-arr">›</span>
+    <div class="step-pill" id="pill-report"><span class="step-num">7</span>Informe</div>
+  </div>
+
+  <div class="main">
+
+    <!-- INTRO -->
+    <div class="screen active" id="screen-intro">
+      <div class="card">
+        <div class="susan-intro">
+          <div class="susan-avatar-sm" style="width:48px;height:48px;font-size:1.1rem;flex-shrink:0;">S</div>
+          <div class="susan-bubble">
+            <strong>Hola, soy Susan.</strong> Voy a entrenarte para que superes cualquier entrevista usando la metodología <strong>STAR</strong>, el estándar anglosajón que utilizan todas las grandes empresas internacionales.<br><br>
+            Primero necesito ver tu CV y la oferta. Luego te haré preguntas reales como lo haría un recruiter, un responsable de RRHH y un director general — y te diré exactamente qué estuvo bien, qué no y cómo mejorar cada respuesta.
+          </div>
+        </div>
+
+        <h3 style="font-size:.88rem;font-weight:700;color:var(--navy);margin-bottom:.75rem;">La misma pregunta — dos mundos distintos</h3>
+        <p style="font-size:.8rem;color:var(--grey-mid);margin-bottom:.75rem;font-style:italic;">"Cuéntame un momento en que lideraste un equipo en una situación difícil"</p>
+
+        <table class="compare-table">
+          <tr>
+            <th class="th-star" style="width:50%">⚡ STAR — Anglosajona</th>
+            <th class="th-med" style="width:50%">💬 Mediterránea</th>
+          </tr>
+          <tr>
+            <td class="td-star"><span class="sc sc-S">S</span><br><em>"En 2022, en Accenture, nuestro equipo de 8 personas perdió a su manager dos semanas antes de entregar un proyecto crítico para banca..."</em></td>
+            <td class="td-med"><em>"Soy muy bueno liderando equipos. Me adapto bien a la presión y normalmente soy quien toma la iniciativa cuando hay problemas..."</em></td>
+          </tr>
+          <tr>
+            <td class="td-star"><span class="sc sc-T">T</span><br><em>"Asumí la coordinación informal. Mi responsabilidad: mantener el cronograma y garantizar los 3 entregables a tiempo."</em></td>
+            <td class="td-med"><em>"Suelo analizar la situación, hablar con el equipo y distribuir bien las tareas según las fortalezas de cada uno..."</em></td>
+          </tr>
+          <tr>
+            <td class="td-star"><span class="sc sc-A">A</span><br><em>"Hice reuniones diarias de 15 min, renegocié el alcance en 2 puntos no críticos y redistribuí las tareas según disponibilidad real."</em></td>
+            <td class="td-med"><em>"Intento siempre motivar al equipo y crear buen ambiente. Creo que la comunicación es fundamental para sacar adelante cualquier reto."</em></td>
+          </tr>
+          <tr>
+            <td class="td-star"><span class="sc sc-R">R</span><br><em>"Entregamos en plazo. El cliente firmó un contrato adicional de 180.000€. El proyecto fue citado internamente como caso de éxito."</em></td>
+            <td class="td-med"><em>"Al final todo salió bien y el cliente quedó contento. Fue una experiencia muy enriquecedora para todo el equipo."</em></td>
+          </tr>
+        </table>
+
+        <div class="alert alert-warn mt-2">
+          <strong>La regla de oro de la R:</strong> Sin datos concretos, no hay resultado válido. El entrevistador anglosajón necesita números: porcentajes, euros, tiempo, personas, contratos. Susan te pedirá siempre que los incluyas.
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <button class="btn btn-navy" onclick="goTo('docs')">Subir documentos →</button>
+      </div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="screen" id="screen-docs">
+      <div class="card">
+        <div class="card-title">📄 Sube tus documentos</div>
+        <div class="card-sub">Susan analizará tu CV y la oferta para personalizar cada pregunta a tu perfil real.</div>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:.82rem;font-weight:700;color:var(--navy);display:block;margin-bottom:.5rem;">Tu CV (PDF)</label>
+            <div class="upload-zone" id="cvZone" onclick="document.getElementById('cvFile').click()">
+              <div class="upload-icon">📋</div>
+              <div id="cvLabel" class="upload-text">Haz clic o arrastra tu CV</div>
+              <input type="file" id="cvFile" accept=".pdf" style="display:none" onchange="handleFile('cv',this)">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:.82rem;font-weight:700;color:var(--navy);display:block;margin-bottom:.5rem;">Oferta de trabajo (PDF o texto)</label>
+            <div class="upload-zone" id="jobZone" onclick="document.getElementById('jobFile').click()">
+              <div class="upload-icon">💼</div>
+              <div id="jobLabel" class="upload-text">Haz clic o arrastra la oferta</div>
+              <input type="file" id="jobFile" accept=".pdf" style="display:none" onchange="handleFile('job',this)">
+            </div>
+            <div style="text-align:center;margin:.4rem 0;font-size:.72rem;color:var(--grey-light);">— o pega el texto —</div>
+            <textarea id="jobTextarea" style="width:100%;min-height:70px;padding:.75rem;border:1.5px solid var(--grey-border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:vertical;outline:none;" placeholder="Pega aquí el texto de la oferta..."></textarea>
+          </div>
+        </div>
+        <div id="docStatus" style="display:none;" class="alert alert-info mt-2"></div>
+      </div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-secondary" onclick="goTo('intro')">← Volver</button>
+        <button class="btn btn-navy" id="btnAnalyze" onclick="analyzeDocuments()" disabled>Analizar con Susan →</button>
+      </div>
+    </div>
+
+    <!-- ARSENAL -->
+    <div class="screen" id="screen-arsenal">
+      <div class="card">
+        <div class="susan-intro">
+          <div class="susan-avatar-sm" style="width:44px;height:44px;font-size:1rem;flex-shrink:0;">S</div>
+          <div class="susan-bubble">
+            Antes de empezar las entrevistas, necesito que construyas tu <strong>Arsenal STAR</strong>: las 5-8 mejores historias de tu trayectoria. Estas serán tu munición para cualquier pregunta que te haga.<br><br>
+            Descríbeme tus proyectos y logros más importantes. No te preocupes por estructurarlos — yo los analizaré y te diré cómo mejorarlos.
+          </div>
+        </div>
+        <div id="analysisPreview"></div>
+        <label style="font-size:.82rem;font-weight:700;color:var(--navy);display:block;margin-bottom:.4rem;">Describe tus mejores proyectos o logros (uno por párrafo)</label>
+        <p class="text-xs text-grey mb-1">Incluye: qué pasó, qué hiciste tú, y si recuerdas algún dato de resultado.</p>
+        <textarea id="storiesInput" style="width:100%;min-height:180px;padding:.9rem;border:1.5px solid var(--grey-border);border-radius:8px;font-size:.88rem;font-family:inherit;line-height:1.6;resize:vertical;outline:none;" placeholder="Ejemplo: En 2023 lideré la implementación de un nuevo CRM. El equipo anterior había fallado dos veces. Yo coordiné con 4 departamentos y conseguimos que el 90% de los comerciales lo usaran en 3 meses..."></textarea>
+        <button class="btn btn-susan mt-2" onclick="buildArsenal()">Susan, analiza mis historias →</button>
+      </div>
+      <div id="arsenalResults" style="display:none;">
+        <div class="card">
+          <div class="card-title">🗂️ Tu Arsenal STAR</div>
+          <div id="arsenalList"></div>
+          <div id="arsenalGeneral" class="alert alert-info mt-2"></div>
+        </div>
+        <div class="flex justify-between mt-2">
+          <button class="btn btn-secondary" onclick="goTo('docs')">← Volver</button>
+          <button class="btn btn-susan" onclick="startLevel(1)">Empezar con Susan — Nivel 1 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERVIEW -->
+    <div class="screen" id="screen-interview">
+      <div id="levelTagWrap"></div>
+      <div class="q-progress"><div class="q-progress-fill" id="qProgressFill"></div></div>
+
+      <div class="interview-wrap">
+        <div class="susan-question-card" id="questionCard">
+          <div class="susan-avatar-sm" style="flex-shrink:0;">S</div>
+          <div style="flex:1;">
+            <div class="sq-meta" id="sqMeta"></div>
+            <div class="sq-text" id="sqText"></div>
+            <div class="sq-hint" id="sqHint" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="answer-card" id="answerCard">
+          <div class="answer-label">Tu respuesta</div>
+          <div style="display:flex;gap:.75rem;align-items:flex-start;">
+            <textarea class="answer-textarea" id="answerTextarea" placeholder="Responde siguiendo la estructura S-T-A-R... O pulsa el micrófono para dictar."></textarea>
+            <div style="display:flex;flex-direction:column;gap:.5rem;align-items:center;">
+              <button class="mic-btn idle" id="micBtn" onclick="toggleMic()" title="Dictar respuesta">🎤</button>
+              <div class="listening-indicator" id="listeningInd"><div class="dot"></div>Dictando</div>
+            </div>
+          </div>
+          <div class="answer-actions">
+            <span class="answer-hint">Incluye: Situación → Tarea → Acción → Resultado con datos</span>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-secondary btn-sm" onclick="skipQuestion()">Saltar</button>
+              <button class="btn btn-susan" onclick="submitAnswer()">Enviar a Susan →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOLLOW-UP CARD (Susan reacts dynamically) -->
+        <div class="answer-card" id="followupCard" style="display:none;">
+          <div style="display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.75rem;">
+            <div class="susan-avatar-sm" style="flex-shrink:0;">S</div>
+            <div class="susan-bubble" id="followupText" style="margin:0;"></div>
+          </div>
+          <textarea class="answer-textarea" id="followupTextarea" placeholder="Responde a Susan..." style="min-height:90px;"></textarea>
+          <div class="answer-actions">
+            <div style="display:flex;gap:.5rem;align-items:center;">
+              <button class="mic-btn idle" id="micBtn2" onclick="toggleMic2()" style="width:40px;height:40px;font-size:1rem;">🎤</button>
+            </div>
+            <button class="btn btn-susan btn-sm" onclick="submitFollowup()">Responder →</button>
+          </div>
+        </div>
+
+        <div class="feedback-card" id="feedbackCard" style="display:none;">
+          <div class="fb-header">
+            <div style="flex:1;">
+              <div class="fb-title">📊 Análisis de Susan</div>
+              <!-- STAR individual scores -->
+              <div id="starScores" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;"></div>
+            </div>
+            <div style="text-align:center;margin-left:1rem;">
+              <div class="score-circle" id="scoreCircle"></div>
+              <div class="text-xs text-grey">/10</div>
+            </div>
+          </div>
+          <!-- Red flags -->
+          <div id="redFlagsWrap" style="display:none;" class="fb-section" style="background:#fff1f2;border-left:3px solid #e11d48;margin-bottom:.75rem;">
+            <h4 style="color:#e11d48;">🚩 Red flags detectados</h4>
+            <div id="redFlagsList"></div>
+          </div>
+          <div id="fbWorked" class="fb-section fb-s-ok"></div>
+          <div id="fbShouldnt" class="fb-section fb-s-warn"></div>
+          <div id="fbOptimal" class="fb-section fb-s-info"></div>
+          <!-- Top 10% comparison -->
+          <div id="fbTop" class="fb-section" style="background:#faf5ff;border-left:3px solid var(--susan);display:none;"></div>
+          <div id="fbNext" class="fb-section fb-s-next"></div>
+          <div class="flex justify-between mt-2">
+            <div></div>
+            <button class="btn btn-susan" id="btnNext" onclick="nextQuestion()">Siguiente pregunta →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="screen" id="screen-report">
+      <div class="report-cover">
+        <div>
+          <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--grey-light);margin-bottom:.25rem;">Informe de Entrenamiento</div>
+          <div style="font-size:1.3rem;font-weight:800;" id="reportTitle"></div>
+          <div style="font-size:.78rem;color:rgba(255,255,255,.6);" id="reportDate"></div>
+        </div>
+        <button class="btn btn-green" onclick="downloadPDF()">⬇ Descargar PDF</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const API = '/.netlify/functions/ai';
+
+let state = {
+  email: '',
+  cvText: '',
+  jobText: '',
+  analysis: null,
+  arsenal: null,
+  currentLevel: 1,
+  currentQ: 0,
+  questions: {1:[],2:[],3:[]},
+  sessions: {1:[],2:[],3:[]},
+  recognition: null,
+  isListening: false,
+  isListening2: false,
+  recognition2: null,
+  currentAnswer: '',
+  followupCount: 0,
+  levelReports: {1:null,2:null,3:null}
+};
+
+const LEVEL_NAMES = {1:'Recruiter',2:'Responsable de RRHH / Área',3:'Director General'};
+const LEVEL_DESC = {1:'Primer filtro · 20-30 min',2:'Evaluación de competencias · 45-60 min',3:'Evaluación ejecutiva · 30-45 min'};
+const SCREENS = ['intro','docs','arsenal','level1','level2','level3','report'];
+const SCREEN_MAP = {intro:'intro',docs:'docs',arsenal:'arsenal',level1:'interview',level2:'interview',level3:'interview',report:'report'};
+
+// ── INIT ──
+window.onload = () => {
+  const saved = sessionStorage.getItem('star_email');
+  if (saved) { state.email = saved; showApp(); }
+  else { document.getElementById('loginScreen').style.display = 'block'; }
+  document.getElementById('loginEmail').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('jobTextarea').addEventListener('input', () => { state.jobText = document.getElementById('jobTextarea').value.trim(); checkDocs(); });
+  initMic();
+};
+
+// ── AUTH ──
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const err = document.getElementById('loginError');
+  err.style.display = 'none';
+  if (!email || !email.includes('@')) { err.textContent = 'Introduce un email válido.'; err.style.display = 'block'; return; }
+  showLoading('Verificando acceso...');
+  try {
+    const res = await callAPI({action:'check_access',email});
+    hideLoading();
+    if (res.allowed) { state.email = email; sessionStorage.setItem('star_email',email); showApp(); }
+    else { err.textContent = 'Este email no tiene acceso. Contacta con el administrador.'; err.style.display = 'block'; }
+  } catch(e) { hideLoading(); err.textContent = 'Error de conexión.'; err.style.display = 'block'; }
+}
+function doLogout() { sessionStorage.removeItem('star_email'); location.reload(); }
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appWrapper').style.display = 'block';
+  document.getElementById('headerEmail').textContent = state.email;
+  goTo('intro');
+}
+
+// ── NAV ──
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step-pill').forEach(p => p.classList.remove('active','done'));
+  const sid = SCREEN_MAP[screen] || screen;
+  const el = document.getElementById('screen-' + sid);
+  if (el) el.classList.add('active');
+  const pill = document.getElementById('pill-' + screen);
+  if (pill) pill.classList.add('active');
+  const idx = SCREENS.indexOf(screen);
+  SCREENS.forEach((s,i) => { if(i<idx) { const p=document.getElementById('pill-'+s); if(p) p.classList.add('done'); } });
+  state.currentScreen = screen;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── FILES ──
+async function handleFile(type, input) {
+  const file = input.files[0]; if (!file) return;
+  const zone = document.getElementById(type==='cv'?'cvZone':'jobZone');
+  const label = document.getElementById(type==='cv'?'cvLabel':'jobLabel');
+  label.innerHTML = `<div class="upload-ok">⏳ Leyendo PDF...</div>`;
+  zone.classList.add('has-file');
+  try {
+    const text = await extractPDF(file);
+    if (type==='cv') state.cvText = text; else state.jobText = text;
+    label.innerHTML = `<div class="upload-ok">✅ ${file.name}</div><div class="upload-text">${text.length} caracteres</div>`;
+    checkDocs();
+  } catch { label.innerHTML = `<div style="color:var(--red);font-size:.8rem;">Error leyendo PDF</div>`; }
+}
+async function extractPDF(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  let t = '';
+  for (let i=1; i<=pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const c = await page.getTextContent();
+    t += c.items.map(x=>x.str).join(' ') + '\n';
+  }
+  return t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g," ").replace(/\s+/g," ").trim().substring(0,4000);
+}
+function checkDocs() {
+  const ok = state.cvText && (state.jobText || document.getElementById('jobTextarea').value.trim());
+  document.getElementById('btnAnalyze').disabled = !ok;
+}
+
+// ── ANALYZE ──
+async function analyzeDocuments() {
+  const jobText = state.jobText || document.getElementById('jobTextarea').value.trim();
+  showLoading('Susan está analizando tu CV y la oferta...');
+  try {
+    const res = await callAPI({action:'analyze_documents',email:state.email,cvText:state.cvText,jobText});
+    state.analysis = res.analysis;
+    hideLoading();
+    document.getElementById('docStatus').style.display = 'block';
+    document.getElementById('docStatus').innerHTML = `✅ Análisis completado · <strong>${res.analysis.candidato?.nombre||'Candidato'}</strong> → <strong>${res.analysis.oferta?.puesto||'Puesto'}</strong>`;
+    goTo('arsenal');
+    renderAnalysisPreview();
+  } catch(e) { hideLoading(); alert('Error: '+e.message); }
+}
+function renderAnalysisPreview() {
+  const a = state.analysis; if(!a) return;
+  document.getElementById('analysisPreview').innerHTML = `
+    <div style="background:var(--grey-bg);border-radius:8px;padding:.9rem;margin-bottom:1rem;display:flex;gap:2rem;flex-wrap:wrap;">
+      <div><div class="text-xs text-grey font-bold" style="text-transform:uppercase;margin-bottom:.2rem;">Tu perfil</div>
+        <div class="text-sm font-bold text-navy">${a.candidato?.nombre||''}</div>
+        <div class="text-xs text-grey">${a.candidato?.resumen||''}</div></div>
+      <div><div class="text-xs text-grey font-bold" style="text-transform:uppercase;margin-bottom:.2rem;">Puesto objetivo</div>
+        <div class="text-sm font-bold text-navy">${a.oferta?.puesto||''}</div>
+        <div class="text-xs text-grey">${a.oferta?.empresa||''}</div></div>
+      <div><div class="text-xs text-grey font-bold" style="text-transform:uppercase;margin-bottom:.2rem;">Competencias clave</div>
+        <div>${(a.oferta?.competencias_clave||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div></div>
+    </div>`;
+}
+
+// ── ARSENAL ──
+async function buildArsenal() {
+  const stories = document.getElementById('storiesInput').value.trim();
+  if (!stories) { alert('Describe al menos un proyecto o logro.'); return; }
+  showLoading('Susan analiza tus historias...');
+  try {
+    const res = await callAPI({action:'build_arsenal',email:state.email,analysis:state.analysis,userStories:stories});
+    state.arsenal = res.arsenal;
+    hideLoading();
+    renderArsenal();
+  } catch(e) { hideLoading(); alert('Error: '+e.message); }
+}
+function renderArsenal() {
+  document.getElementById('arsenalResults').style.display = 'block';
+  const list = document.getElementById('arsenalList');
+  list.innerHTML = (state.arsenal.historias||[]).map((h,i) => `
+    <div class="story-card">
+      <div class="story-header">
+        <div class="story-title">${i+1}. ${h.titulo}</div>
+        <span class="strength-tag st-${h.fortaleza?.toLowerCase()||'media'}">${h.fortaleza||'Media'}</span>
+      </div>
+      <div style="margin-bottom:.5rem;">${(h.tipos_preguntas||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="story-grid">
+        <div><span class="sc sc-S">S</span> <p class="story-comp mt-1">${h.situacion||'—'}</p></div>
+        <div><span class="sc sc-T">T</span> <p class="story-comp mt-1">${h.tarea||'—'}</p></div>
+        <div><span class="sc sc-A">A</span> <p class="story-comp mt-1">${h.accion||'—'}</p></div>
+        <div><span class="sc sc-R ${h.tiene_datos?'':'miss'}">R${h.tiene_datos?'':' ⚠️'}</span> <p class="story-comp mt-1">${h.resultado||'—'}</p></div>
+      </div>
+      ${h.consejo?`<div class="alert alert-warn mt-1" style="font-size:.78rem;padding:.5rem .75rem;">💡 ${h.consejo}</div>`:''}
+    </div>`).join('');
+  document.getElementById('arsenalGeneral').textContent = state.arsenal.recomendacion_general||'';
+  document.getElementById('arsenalResults').scrollIntoView({behavior:'smooth'});
+}
+
+// ── INTERVIEW ──
+async function startLevel(level) {
+  state.currentLevel = level;
+  state.currentQ = 0;
+  state.sessions[level] = [];
+  goTo('level'+level);
+
+  if (!state.questions[level].length) {
+    showLoading(`Susan prepara las preguntas de ${LEVEL_NAMES[level]}...`);
+    try {
+      const res = await callAPI({action:'generate_questions',email:state.email,analysis:state.analysis,level});
+      state.questions[level] = res.questions.preguntas;
+      hideLoading();
+    } catch(e) { hideLoading(); alert('Error: '+e.message); return; }
+  }
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qs = state.questions[state.currentLevel];
+  const q = qs[state.currentQ]; if(!q) return;
+  const total = qs.length;
+  const pct = (state.currentQ/total)*100;
+
+  document.getElementById('qProgressFill').style.width = pct+'%';
+  document.getElementById('levelTagWrap').innerHTML = `<div class="level-tag lt-${state.currentLevel}">Nivel ${state.currentLevel} · ${LEVEL_NAMES[state.currentLevel]} · Pregunta ${state.currentQ+1} de ${total}</div>`;
+  document.getElementById('sqMeta').textContent = `${LEVEL_NAMES[state.currentLevel]} · ${LEVEL_DESC[state.currentLevel]}`;
+  document.getElementById('sqText').textContent = q.pregunta;
+  
+  const hint = document.getElementById('sqHint');
+  if (q.trampa_comun) { hint.textContent = '⚠️ Error típico a evitar: '+q.trampa_comun; hint.style.display='block'; }
+  else hint.style.display='none';
+
+  document.getElementById('answerTextarea').value = '';
+  document.getElementById('answerCard').style.display = 'block';
+  document.getElementById('feedbackCard').style.display = 'none';
+}
+
+async function submitAnswer() {
+  const answer = document.getElementById('answerTextarea').value.trim();
+  if (!answer) { alert('Escribe o dicta tu respuesta antes de enviarla.'); return; }
+  if (state.isListening) stopMic();
+
+  state.currentAnswer = answer;
+  state.followupCount = 0;
+  document.getElementById('answerCard').style.display = 'none';
+
+  // Check if Susan should do a follow-up first
+  showLoading('Susan analiza tu respuesta...');
+  try {
+    const q = state.questions[state.currentLevel][state.currentQ];
+    const fuRes = await callAPI({action:'recruiter_followup',email:state.email,question:q.pregunta,answer,analysis:state.analysis,followup_count:0});
+    hideLoading();
+
+    if (fuRes.followup?.hacer_followup) {
+      // Show follow-up question from Susan
+      document.getElementById('followupCard').style.display = 'block';
+      document.getElementById('followupText').textContent = fuRes.followup.followup;
+      document.getElementById('followupTextarea').value = '';
+      document.getElementById('followupCard').scrollIntoView({behavior:'smooth'});
+    } else {
+      await evaluateAndShowFeedback(answer);
+    }
+  } catch(e) {
+    hideLoading();
+    await evaluateAndShowFeedback(answer);
+  }
+}
+
+async function submitFollowup() {
+  const followupAnswer = document.getElementById('followupTextarea').value.trim();
+  if (!followupAnswer) return;
+  if (state.isListening2) stopMic2();
+
+  // Combine original + followup answer
+  const combined = state.currentAnswer + '. ' + followupAnswer;
+  document.getElementById('followupCard').style.display = 'none';
+  await evaluateAndShowFeedback(combined);
+}
+
+async function evaluateAndShowFeedback(answer) {
+  showLoading('Susan evalúa tu respuesta...');
+  try {
+    const q = state.questions[state.currentLevel][state.currentQ];
+    const res = await callAPI({action:'evaluate_answer',email:state.email,question:q.pregunta,answer,analysis:state.analysis,level:state.currentLevel});
+    hideLoading();
+    state.sessions[state.currentLevel].push({pregunta:q.pregunta, respuesta:answer, feedback:res.feedback});
+    renderFeedback(res.feedback);
+  } catch(e) { hideLoading(); document.getElementById('answerCard').style.display='block'; alert('Error: '+e.message); }
+}
+
+function renderFeedback(fb) {
+  const fc = document.getElementById('feedbackCard');
+  fc.style.display = 'block';
+  fc.scrollIntoView({behavior:'smooth',block:'start'});
+
+  const score = fb.puntuacion_global || fb.puntuacion || 5;
+  const cls = score<=3?'sc-low':score<=6?'sc-mid':score<=8?'sc-good':'sc-great';
+  document.getElementById('scoreCircle').className = 'score-circle '+cls;
+  document.getElementById('scoreCircle').textContent = score % 1 === 0 ? score : score.toFixed(1);
+
+  // Individual STAR scores
+  const diag = fb.diagnostico||{};
+  document.getElementById('starScores').innerHTML = ['S','T','A','R'].map(s => {
+    const d = diag[s]||{};
+    const sc = d.puntuacion || (d.presente ? 6 : 2);
+    const col = sc<=3?'var(--red)':sc<=6?'var(--amber)':sc<=8?'var(--blue)':'var(--green)';
+    const bg = sc<=3?'var(--red-light)':sc<=6?'var(--amber-light)':sc<=8?'#dbeafe':'var(--green-light)';
+    const noData = s==='R' && d.presente && !d.tiene_datos;
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:.2rem;">
+      <div style="width:44px;height:44px;border-radius:8px;background:${bg};color:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">${sc}</div>
+      <div class="sc sc-${s} ${noData?'miss':''}" style="font-size:.65rem;">${s}${noData?' ⚠️':''}</div>
+      <div style="font-size:.6rem;color:var(--grey-light);max-width:60px;text-align:center;">${d.calidad||''}</div>
+    </div>`;
+  }).join('');
+
+  // Red flags
+  const flags = fb.red_flags||[];
+  if (flags.length > 0 && flags[0] && flags[0].length > 2) {
+    document.getElementById('redFlagsWrap').style.display = 'block';
+    document.getElementById('redFlagsList').innerHTML = flags.map(f => `<div style="font-size:.82rem;margin-top:.3rem;">⚠️ ${f}</div>`).join('');
+  } else {
+    document.getElementById('redFlagsWrap').style.display = 'none';
+  }
+
+  document.getElementById('fbWorked').innerHTML = `<h4>✅ Lo que funcionó</h4><p>${fb.lo_que_funciono||'—'}</p>`;
+  document.getElementById('fbShouldnt').innerHTML = `<h4>⚠️ Lo que no deberías haber dicho</h4><p>${fb.lo_que_sobra||'—'}</p>`;
+  document.getElementById('fbOptimal').innerHTML = `<h4>💡 Así lo diría Susan — respuesta óptima</h4><p style="font-style:italic;">"${fb.respuesta_optima||'—'}"</p>`;
+
+  // Top 10% comparison
+  if (fb.comparativa_top) {
+    const ftop = document.getElementById('fbTop');
+    ftop.style.display = 'block';
+    ftop.innerHTML = `<h4 style="color:var(--susan);">🏆 Así lo diría un candidato top 10%</h4><p style="font-style:italic;font-size:.85rem;">"${fb.comparativa_top}"</p>`;
+  }
+
+  document.getElementById('fbNext').innerHTML = `<h4>→ Tu siguiente paso</h4><p>${fb.siguiente_paso||'—'}</p>`;
+
+  const qs = state.questions[state.currentLevel];
+  const isLast = state.currentQ >= qs.length-1;
+  const nextLvl = state.currentLevel+1;
+  document.getElementById('btnNext').textContent = isLast
+    ? (nextLvl<=3 ? `Pasar a Nivel ${nextLvl} con Susan →` : 'Ver Informe Final →')
+    : 'Siguiente pregunta →';
+}
+
+function nextQuestion() {
+  const qs = state.questions[state.currentLevel];
+  const isLast = state.currentQ >= qs.length-1;
+  if (isLast) {
+    const nextLvl = state.currentLevel+1;
+    showLevelReport(state.currentLevel, nextLvl<=3 ? nextLvl : null);
+  } else {
+    state.currentQ++;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+// ── LEVEL REPORT (shown after every level, incl. the last before the final report) ──
+async function showLevelReport(level, nextLvl) {
+  showLoading('Susan prepara el informe de este nivel...');
+  try {
+    const res = await callAPI({action:'generate_level_report', email:state.email, analysis:state.analysis, level, session:state.sessions[level]});
+    hideLoading();
+    state.levelReports[level] = res.level_report;
+    renderLevelReport(level, nextLvl, res.level_report);
+    document.getElementById('levelReportOverlay').classList.add('active');
+  } catch(e) {
+    hideLoading();
+    // If the summary fails for any reason, don't block progress — just continue.
+    if (nextLvl) startLevel(nextLvl); else generateReport();
+  }
+}
+
+function renderLevelReport(level, nextLvl, lr) {
+  const ln = {1:'Recruiter',2:'RRHH / Área',3:'Director General'};
+  const isFinal = !nextLvl;
+  const score = lr.puntuacion_media || 0;
+  const cls = score<=3?'sc-low':score<=6?'sc-mid':score<=8?'sc-good':'sc-great';
+  document.getElementById('levelReportBox').innerHTML = `
+    <h3>📋 Informe — Nivel ${level}: ${ln[level]||''}</h3>
+    <div class="lr-sub">${isFinal ? 'Último nivel completado — antes de tu informe final' : `Antes de pasar a Nivel ${nextLvl} con Susan`}</div>
+    <div class="lr-score-row">
+      <div class="lr-score-circle ${cls}">${(score%1===0)?score:score.toFixed(1)}</div>
+      <div style="font-size:.85rem;color:var(--grey-mid);">${lr.valoracion||''}</div>
+    </div>
+    <div class="lr-block">
+      <h4>✅ Fortalezas</h4>
+      ${(lr.fortalezas||[]).map(f=>`<div class="lr-item"><span style="color:var(--green);font-weight:700;">✓</span><span>${f}</span></div>`).join('') || '<p>—</p>'}
+    </div>
+    <div class="lr-block">
+      <h4>→ Áreas de mejora</h4>
+      ${(lr.areas_mejora||[]).map(a=>`<div class="lr-item"><span style="color:var(--amber);font-weight:700;">→</span><span>${a}</span></div>`).join('') || '<p>—</p>'}
+    </div>
+    ${lr.patron_principal ? `<div class="lr-block"><h4>Patrón detectado</h4><p>${lr.patron_principal}</p></div>` : ''}
+    ${lr.benchmark_sector ? `<div class="lr-block"><h4>📊 Comparativa de sector</h4><p>${lr.benchmark_sector}</p></div>` : ''}
+    <div class="lr-block">
+      <h4>🎯 ${isFinal ? 'Antes de tu informe final' : `Antes de Nivel ${nextLvl}`}</h4>
+      <p>${lr.recomendacion_siguiente_nivel||''}</p>
+    </div>
+    <button class="btn btn-susan" style="width:100%;margin-top:.5rem;" onclick="${isFinal ? 'closeLevelReportAndFinish()' : `closeLevelReportAndContinue(${nextLvl})`}">${isFinal ? 'Ver Informe Final →' : `Pasar a Nivel ${nextLvl} con Susan →`}</button>
+  `;
+}
+
+function closeLevelReportAndContinue(nextLvl) {
+  document.getElementById('levelReportOverlay').classList.remove('active');
+  startLevel(nextLvl);
+}
+
+function closeLevelReportAndFinish() {
+  document.getElementById('levelReportOverlay').classList.remove('active');
+  generateReport();
+}
+
+function skipQuestion() {
+  const q = state.questions[state.currentLevel][state.currentQ];
+  state.sessions[state.currentLevel].push({pregunta:q?.pregunta, respuesta:'[Saltada]', feedback:null});
+  nextQuestion();
+}
+
+// ── MIC ──
+function initMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { document.getElementById('micBtn').style.display='none'; return; }
+  const r = new SR();
+  r.lang = 'es-ES';
+  r.continuous = true;
+  r.interimResults = true;
+  r.onresult = e => {
+    let final = '', interim = '';
+    for (let i=e.resultIndex; i<e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    const ta = document.getElementById('answerTextarea');
+    if (final) ta.value += (ta.value?' ':'')+final;
+  };
+  r.onend = () => { if(state.isListening) r.start(); };
+  r.onerror = () => stopMic();
+  state.recognition = r;
+}
+function toggleMic() {
+  if (state.isListening) stopMic(); else startMic();
+}
+function startMic() {
+  if (!state.recognition) { alert('Tu navegador no soporta dictado. Usa Chrome.'); return; }
+  state.isListening = true;
+  state.recognition.start();
+  document.getElementById('micBtn').className = 'mic-btn listening';
+  document.getElementById('listeningInd').classList.add('active');
+}
+function stopMic() {
+  state.isListening = false;
+  if (state.recognition) state.recognition.stop();
+  document.getElementById('micBtn').className = 'mic-btn idle';
+  document.getElementById('listeningInd').classList.remove('active');
+}
+
+// ── REPORT ──
+async function generateReport() {
+  showLoading('Susan prepara tu informe final...');
+  try {
+    const res = await callAPI({action:'generate_report',email:state.email,analysis:state.analysis,sessions:state.sessions});
+    hideLoading();
+    state.reportData = res.report;
+    goTo('report');
+    renderReport(res.report);
+  } catch(e) { hideLoading(); alert('Error: '+e.message); }
+}
+
+// ── STAR radar (computed client-side from all answered questions, no extra API cost) ──
+function computeStarRadar() {
+  const totals = {S:0,T:0,A:0,R:0}, counts = {S:0,T:0,A:0,R:0};
+  [1,2,3].forEach(l => {
+    (state.sessions[l]||[]).forEach(s => {
+      const d = s.feedback?.diagnostico; if (!d) return;
+      ['S','T','A','R'].forEach(k => { const v = d[k]?.puntuacion; if (typeof v==='number') { totals[k]+=v; counts[k]++; } });
+    });
+  });
+  const avg = {}; ['S','T','A','R'].forEach(k => avg[k] = counts[k] ? totals[k]/counts[k] : 0);
+  return avg;
+}
+
+function buildRadarSVG(avg) {
+  const cx=100, cy=96, maxR=68;
+  const axes = [{k:'S',label:'Situación',angle:-90},{k:'T',label:'Tarea',angle:0},{k:'A',label:'Acción',angle:90},{k:'R',label:'Resultado',angle:180}];
+  const toXY = (deg,r) => { const rad=deg*Math.PI/180; return [cx+r*Math.cos(rad), cy+r*Math.sin(rad)]; };
+  const rings = [0.25,0.5,0.75,1].map(f => `<polygon points="${axes.map(ax=>toXY(ax.angle,maxR*f).join(',')).join(' ')}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`).join('');
+  const axisLines = axes.map(ax => { const [x,y]=toXY(ax.angle,maxR); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`; }).join('');
+  const dataPts = axes.map(ax => toXY(ax.angle, Math.max((avg[ax.k]/10)*maxR, 2)).join(',')).join(' ');
+  const dots = axes.map(ax => { const [x,y]=toXY(ax.angle, Math.max((avg[ax.k]/10)*maxR,2)); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#7c3aed"/>`; }).join('');
+  const labels = axes.map(ax => { const [x,y]=toXY(ax.angle, maxR+16); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="#0f2544">${ax.k}</text>`; }).join('');
+  return `<svg viewBox="0 0 200 190" width="188" height="178">${rings}${axisLines}<polygon points="${dataPts}" fill="rgba(124,58,237,.22)" stroke="#7c3aed" stroke-width="2"/>${dots}${labels}</svg>`;
+}
+
+function scoreColor(sc) { return sc<=3?'#dc2626':sc<=6?'#d97706':sc<=8?'#2563eb':'#059669'; }
+function scoreBg(sc) { return sc<=3?'var(--red-light)':sc<=6?'var(--amber-light)':sc<=8?'#dbeafe':'var(--green-light)'; }
+
+function toggleAccordion(id) { document.getElementById(id).classList.toggle('open'); }
+
+function renderReport(r) {
+  const puesto = state.analysis?.oferta?.puesto||'Entrenamiento STAR';
+  const nombre = state.analysis?.candidato?.nombre||'';
+  const date = new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('reportTitle').textContent = puesto;
+  document.getElementById('reportDate').textContent = `${date} · ${state.email}`;
+
+  const ln = {1:'Recruiter',2:'RRHH / Área',3:'Director General'};
+  const icons = {1:'🧑‍💼',2:'👥',3:'🎯'};
+  const scores = {1:r.puntuacion_media_nivel1||0,2:r.puntuacion_media_nivel2||0,3:r.puntuacion_media_nivel3||0};
+  const global = r.puntuacion_global || ((scores[1]+scores[2]+scores[3])/3);
+  const probColors = {'Alta':'#059669','Media-Alta':'#2563eb','Media':'#d97706','Baja':'#dc2626'};
+  const probBg = {'Alta':'rgba(5,150,105,.18)','Media-Alta':'rgba(37,99,235,.18)','Media':'rgba(217,119,6,.18)','Baja':'rgba(220,38,38,.18)'};
+  const prob = r.probabilidad_exito || 'Media';
+  const donutColor = scoreColor(global);
+  const radar = computeStarRadar();
+
+  // ── HERO ──
+  let html = `<div class="rep-hero">
+    <div class="rep-hero-top">
+      <div>
+        ${r.probabilidad_exito ? `<span class="rep-badge" style="background:${probBg[prob]||'rgba(255,255,255,.15)'};color:${probColors[prob]?'#fff':'#fff'};">Probabilidad de éxito: ${prob}</span>` : ''}
+        <div class="rep-hero-title">${puesto}${nombre?` · ${nombre}`:''}</div>
+        <div class="rep-hero-sub">Informe ejecutivo · ${date}</div>
+      </div>
+    </div>
+    <div class="rep-hero-body">
+      <div class="rep-donut" style="--pct:${(global*10)};--donut-color:${donutColor};">
+        <div class="rep-donut-inner"><b>${global%1===0?global:global.toFixed(1)}</b><span>/ 10 GLOBAL</span></div>
+      </div>
+      <div class="rep-hero-desc">${r.patron_principal ? `<strong style="color:#fff;">Patrón observado:</strong> ${r.patron_principal}` : 'Resumen del proceso de entrenamiento completo en los tres niveles de entrevista.'}</div>
+    </div>
+  </div>`;
+
+  // ── PUNTUACIONES POR NIVEL + RADAR STAR ──
+  html += `<div class="card">
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <div class="rep-section-label">Puntuación por nivel</div>
+        ${[1,2,3].map(l=>`<div class="rep-level-row">
+          <div class="rep-level-icon" style="background:${scoreBg(scores[l])};">${icons[l]}</div>
+          <div class="rep-level-info">
+            <div class="rep-level-name">${ln[l]}</div>
+            <div class="rep-level-bar-wrap"><div class="rep-level-bar-fill" style="width:${scores[l]*10}%"></div></div>
+          </div>
+          <div class="rep-level-score">${scores[l].toFixed(1)}</div>
+        </div>`).join('')}
+      </div>
+      <div>
+        <div class="rep-section-label">Perfil de competencias STAR</div>
+        <div class="rep-radar-wrap">
+          ${buildRadarSVG(radar)}
+          <div class="rep-radar-legend">
+            ${[{k:'S',n:'Situación'},{k:'T',n:'Tarea'},{k:'A',n:'Acción'},{k:'R',n:'Resultado'}].map(x=>`
+              <div class="rep-radar-legend-item"><span class="rep-radar-dot" style="background:${scoreColor(radar[x.k])};"></span>${x.n}<b>${radar[x.k].toFixed(1)}</b></div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // ── FORTALEZAS / ÁREAS DE MEJORA ──
+  html += `<div class="card">
+    <div class="grid-2">
+      <div>
+        <div class="rep-section-label">✅ Fortalezas</div>
+        ${(r.fortalezas||[]).length ? (r.fortalezas||[]).map(f=>`<div class="rep-icon-card good"><span>✓</span><span>${f}</span></div>`).join('') : '<p class="rep-empty-note">No se detectaron fortalezas destacables de forma consistente en este proceso.</p>'}
+      </div>
+      <div>
+        <div class="rep-section-label">→ Áreas de mejora</div>
+        ${(r.areas_mejora||[]).length ? (r.areas_mejora||[]).map(a=>`<div class="rep-icon-card warn"><span>→</span><span>${a}</span></div>`).join('') : '<p class="rep-empty-note">—</p>'}
+      </div>
+    </div>
+  </div>`;
+
+  // ── VALORACIÓN (pull-quote) ──
+  html += `<div class="card">
+    <div class="rep-section-label">Valoración de Susan</div>
+    <div class="rep-quote"><div class="rep-quote-mark">"</div><p>${r.valoracion_general||''}</p></div>
+  </div>`;
+
+  // ── RECOMENDACIONES ──
+  if ((r.recomendaciones||[]).length) {
+    html += `<div class="card">
+      <div class="rep-section-label">Recomendaciones antes de la entrevista real</div>
+      ${(r.recomendaciones||[]).map((rec,i)=>`<div class="rep-rec-card">
+        <div class="rep-rec-num">${i+1}</div>
+        <div style="flex:1;">
+          <div class="text-sm font-bold text-navy">${rec.titulo}</div>
+          <div class="rep-rec-tags">
+            ${rec.categoria ? `<span class="rep-chip rep-chip-cat">${rec.categoria}</span>` : ''}
+            ${rec.prioridad ? `<span class="rep-chip ${rec.prioridad==='Alta'?'rep-chip-prio-alta':'rep-chip-prio-media'}">Prioridad ${rec.prioridad}</span>` : ''}
+          </div>
+          <div class="text-sm text-grey">${rec.descripcion||''}</div>
+          ${rec.accion_concreta ? `<div class="rep-rec-action"><span>🎯</span><span><strong>Ejercicio:</strong> ${rec.accion_concreta}</span></div>` : ''}
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  // ── PLAN DE MEJORA (roadmap) ──
+  if ((r.plan_mejora||[]).length) {
+    const isObj = typeof r.plan_mejora[0] === 'object';
+    html += `<div class="card">
+      <div class="rep-section-label">Plan de mejora — hoja de ruta</div>
+      <div class="rep-roadmap">
+        ${r.plan_mejora.map((p,i)=> isObj
+          ? `<div class="rep-roadmap-item"><div class="rep-roadmap-dot">${i+1}</div><div class="rep-roadmap-fase">${p.fase||''}</div><div class="rep-roadmap-desc">${p.descripcion||''}</div></div>`
+          : `<div class="rep-roadmap-item"><div class="rep-roadmap-dot">${i+1}</div><div class="rep-roadmap-desc">${p}</div></div>`
+        ).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ── DESGLOSE POR FASE (acordeón, reutiliza los informes de nivel ya generados) ──
+  html += `<div class="card"><div class="rep-section-label" style="margin-bottom:1rem;">Desglose detallado por fase</div>`;
+  [1,2,3].forEach(l => {
+    const sess = state.sessions[l]; if (!sess?.length) return;
+    const lr = state.levelReports[l];
+    const accId = `acc-nivel-${l}`;
+    html += `<div class="rep-accordion" id="${accId}">
+      <div class="rep-accordion-head" onclick="toggleAccordion('${accId}')">
+        <div class="rep-level-icon" style="background:${scoreBg(scores[l])};width:32px;height:32px;font-size:.9rem;">${icons[l]}</div>
+        <div style="font-weight:700;color:var(--navy);font-size:.9rem;">Nivel ${l}: ${ln[l]}</div>
+        <div style="font-weight:800;color:var(--navy);font-size:.9rem;">${scores[l].toFixed(1)}/10</div>
+        <span class="rep-accordion-chevron">▶</span>
+      </div>
+      <div class="rep-accordion-body">
+        ${lr ? `<p class="text-sm text-grey" style="margin-bottom:1rem;line-height:1.6;"><em>${lr.valoracion||''}</em></p>` : ''}
+        ${lr?.benchmark_sector ? `<div class="rep-icon-card warn" style="margin-bottom:1rem;"><span>📊</span><span>${lr.benchmark_sector}</span></div>` : ''}
+        ${sess.map((s,i) => {
+          if (!s.feedback) return `<div style="opacity:.5;margin-bottom:.75rem;"><div class="text-sm font-bold">P${i+1}. ${s.pregunta}</div><div class="text-xs text-grey">Saltada</div></div>`;
+          const sc = s.feedback.puntuacion_global||0;
+          return `<div style="border:1px solid var(--grey-border);border-radius:8px;padding:1rem;margin-bottom:.75rem;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;">
+              <div class="text-sm font-bold text-navy" style="flex:1;">P${i+1}. ${s.pregunta}</div>
+              <div style="min-width:32px;height:32px;background:${scoreBg(sc)};color:${scoreColor(sc)};border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;margin-left:.75rem;">${sc}</div>
+            </div>
+            <div class="text-xs text-grey"><strong>Lo que funcionó:</strong> ${s.feedback.lo_que_funciono||'—'}</div>
+            <div class="text-xs text-grey mt-1"><strong>Respuesta óptima:</strong> <em>${s.feedback.respuesta_optima||'—'}</em></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('reportContent').innerHTML = html;
+}
+
+// ── PDF ──
+async function downloadPDF() {
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:'mm',format:'a4'});
+  const m=20, pw=170; let y=m;
+  const add = (txt,sz,bold,color,indent) => {
+    doc.setFontSize(sz); doc.setFont('helvetica',bold?'bold':'normal');
+    doc.setTextColor(...(color||[30,37,56]));
+    const lines = doc.splitTextToSize((txt||'').toString(), pw-(indent||0));
+    lines.forEach(l => { if(y>272){doc.addPage();y=m;} doc.text(l,m+(indent||0),y); y+=sz*.45; });
+    y+=2;
+  };
+  const sect = t => { y+=3; doc.setFillColor(240,247,255); doc.rect(m,y-4,pw,7,'F'); add(t.toUpperCase(),8,true,[37,99,235]); };
+
+  const puesto = state.analysis?.oferta?.puesto||'STAR';
+  const date = new Date().toLocaleDateString('es-ES');
+  doc.setFillColor(15,37,68); doc.rect(0,0,210,45,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(18); doc.setFont('helvetica','bold');
+  doc.text('Informe de Entrenamiento STAR — Susan',m,20);
+  doc.setFontSize(11); doc.setFont('helvetica','normal');
+  doc.text(puesto,m,30);
+  doc.setFontSize(8); doc.setTextColor(148,163,184);
+  doc.text(date+' · '+state.email,m,40);
+  y=55;
+
+  if (state.reportData) {
+    const r = state.reportData;
+    sect('Puntuaciones por nivel');
+    if (r.probabilidad_exito) add(`Probabilidad de éxito: ${r.probabilidad_exito}`,10,true,[124,58,237]);
+    [{n:'Recruiter',v:r.puntuacion_media_nivel1},{n:'RRHH/Área',v:r.puntuacion_media_nivel2},{n:'Director General',v:r.puntuacion_media_nivel3}]
+      .forEach(x=>add(`${x.n}: ${(x.v||0).toFixed(1)}/10`,10,false));
+    sect('Valoración de Susan');
+    add(r.valoracion_general||'',9,false,[71,85,105]);
+    if (r.patron_principal) { sect('Patrón observado'); add(r.patron_principal,9,false,[71,85,105]); }
+    sect('Fortalezas');
+    (r.fortalezas||[]).forEach(f=>add('✓ '+f,9,false,[5,150,105]));
+    sect('Áreas de mejora');
+    (r.areas_mejora||[]).forEach(a=>add('→ '+a,9,false,[217,119,6]));
+    sect('Recomendaciones');
+    (r.recomendaciones||[]).forEach((rec,i)=>{
+      const tag = [rec.categoria, rec.prioridad?('Prioridad '+rec.prioridad):''].filter(Boolean).join(' · ');
+      add(`${i+1}. ${rec.titulo}${tag?' ('+tag+')':''}`,9,true);
+      add(rec.descripcion||'',8,false,[71,85,105],5);
+      if (rec.accion_concreta) add('Ejercicio: '+rec.accion_concreta,8,false,[124,58,237],5);
+    });
+    if ((r.plan_mejora||[]).length) {
+      sect('Plan de mejora');
+      r.plan_mejora.forEach((p,i)=>{
+        if (typeof p === 'object') add(`${i+1}. ${p.fase}: ${p.descripcion}`,9,false,[71,85,105]);
+        else add('• '+p,9,false,[71,85,105]);
+      });
+    }
+  }
+
+  const ln={1:'Recruiter',2:'RRHH/Área',3:'Director General'};
+  [1,2,3].forEach(l=>{
+    const sess=state.sessions[l]; if(!sess?.length) return;
+    doc.addPage(); y=m;
+    sect(`Nivel ${l}: ${ln[l]}`);
+    sess.forEach((s,i)=>{
+      if(y>250){doc.addPage();y=m;}
+      add(`P${i+1}. ${s.pregunta}`,10,true,[15,37,68]);
+      if(s.feedback){
+        add(`Puntuación: ${s.feedback.puntuacion_global}/10`,9,false,[37,99,235]);
+        add('Lo que funcionó: '+(s.feedback.lo_que_funciono||''),8,false,[5,150,105]);
+        add('Mejoras: '+(s.feedback.lo_que_sobra||''),8,false,[217,119,6]);
+        add('Óptima: '+(s.feedback.respuesta_optima||''),8,false,[71,85,105]);
+      } else add('Saltada',8,false,[148,163,184]);
+      y+=3;
+    });
+  });
+  doc.save(`Susan_STAR_${puesto.replace(/\s+/g,'_')}_${date.replace(/\//g,'-')}.pdf`);
+}
+
+// ── MIC 2 (follow-up) ──
+function toggleMic2() { if (state.isListening2) stopMic2(); else startMic2(); }
+function startMic2() {
+  if (!state.recognition) return;
+  state.isListening2 = true;
+  const r2 = new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+  r2.lang='es-ES'; r2.continuous=true; r2.interimResults=false;
+  r2.onresult = e => { for(let i=e.resultIndex;i<e.results.length;i++) { if(e.results[i].isFinal) document.getElementById('followupTextarea').value += e.results[i][0].transcript + ' '; } };
+  r2.onend = () => { if(state.isListening2) r2.start(); };
+  r2.onerror = () => stopMic2();
+  state.recognition2 = r2; r2.start();
+  document.getElementById('micBtn2').className = 'mic-btn listening';
+}
+function stopMic2() {
+  state.isListening2 = false;
+  if (state.recognition2) state.recognition2.stop();
+  document.getElementById('micBtn2').className = 'mic-btn idle';
+}
+
+// ── API ──
+async function callAPI(body) {
+  const res = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const raw = await res.text();
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    // The server returned something that isn't JSON at all (e.g. Netlify's
+    // own HTML error page after a function timeout/crash), not a JSON error
+    // from our own function. Give a clear, actionable message instead of a
+    // cryptic parsing error.
+    if (res.status === 502 || res.status === 504 || !res.ok) {
+      throw new Error('El servidor tardó demasiado en responder o falló. Puede deberse a un análisis muy largo — inténtalo de nuevo, o con un texto más corto.');
+    }
+    throw new Error('Respuesta inesperada del servidor. Inténtalo de nuevo.');
+  }
+  if (!res.ok) throw new Error(data.error || 'Error del servidor');
+  return data;
+}
+function showLoading(txt) { document.getElementById('loadingText').textContent=txt||'Cargando...'; document.getElementById('loadingOverlay').classList.add('active'); }
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('active'); }
+</script>
+</body>
+</html>
