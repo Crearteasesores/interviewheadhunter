@@ -306,7 +306,7 @@ Return JSON in Spanish:
       const puesto = clean(body.puesto, 100) || '';
       const cant = Math.min(Math.max(body.cantidad||6, 3), 8);
       const metricas = getMetricas(puesto);
-      const CHUNK = 2; // preguntas por llamada: cuanto mas pequeno, menos riesgo de timeout
+      const CHUNK = 1; // preguntas por llamada: cada pregunta lleva 2 respuestas completas + explicaciones, así que va sola
 
       const contexto = `You are a senior international executive headhunter with 20 years running C-level and director-level searches across Europe and the US, and a purist of the Anglo-Saxon STAR interview methodology. Your job here is NOT to invent generic questions — it is to mine this exact CV for the specific claims, projects, and achievements a real interviewer would drill into, and build an interview-prep tool the candidate can study before the interview.
 ${puesto ? `Target role they are applying to: ${puesto}. ` : 'No specific target role was given — infer the most likely role and seniority from the CV itself.'}
@@ -351,7 +351,7 @@ Return ONLY this JSON (all text in Spanish except the JSON keys):
 ${reglasPreguntas(n, start)}
 
 Return ONLY this JSON (all text in Spanish except the JSON keys):
-${preguntasSchema(start)}`, 1100));
+${preguntasSchema(start)}`, 900));
       }
 
       const [comp, ...qResults] = await Promise.all([compCall, ...qCalls]);
