@@ -339,7 +339,7 @@ For each question also produce, in Spanish, so the CANDIDATE understands exactly
 Read the CV and identify exactly 4 to 5 concrete competencies it evidences (e.g. gestion de equipos, negociacion, transformacion digital, expansion internacional...). For each one, cite the specific fact, project, or number in the CV that demonstrates it.
 
 Return ONLY this JSON (all text in Spanish except the JSON keys):
-{"competencias_detectadas":[{"competencia":"string","evidencia_cv":"string (max 20 words) - specific fact from the CV","por_que_relevante":"string (max 15 words)"}]}`, 500);
+{"competencias_detectadas":[{"competencia":"string","evidencia_cv":"string (max 20 words) - specific fact from the CV","por_que_relevante":"string (max 15 words)"}]}`, 800);
 
       // Preguntas repartidas en llamadas pequenas (CHUNK preguntas cada una) que corren en paralelo.
       const qCalls = [];
@@ -351,7 +351,7 @@ Return ONLY this JSON (all text in Spanish except the JSON keys):
 ${reglasPreguntas(n, start)}
 
 Return ONLY this JSON (all text in Spanish except the JSON keys):
-${preguntasSchema(start)}`, 900));
+${preguntasSchema(start)}`, 1100));
       }
 
       const [comp, ...qResults] = await Promise.all([compCall, ...qCalls]);
