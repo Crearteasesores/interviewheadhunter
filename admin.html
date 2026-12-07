@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel — La IA de Susana</title>
+<style>
+:root{--navy:#0f2544;--susan:#7c3aed;--green:#059669;--red:#dc2626;--grey:#475569;--border:#e2e8f0;--bg:#f1f5f9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:#1e293b}
+header{background:var(--navy);color:#fff;padding:1rem 1.5rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+main{max-width:1000px;margin:1.5rem auto;padding:0 1rem;display:grid;gap:1rem}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+h2{font-size:1rem;color:var(--navy);margin-bottom:.3rem}
+.sub{font-size:.8rem;color:var(--grey);margin-bottom:.9rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+input{padding:.6rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:inherit;flex:1;min-width:180px}
+input.n{flex:0 0 80px;min-width:0}
+button{padding:.6rem 1rem;border:0;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;background:var(--susan);color:#fff}
+button.sec{background:#e2e8f0;color:var(--navy)}
+button.green{background:var(--green)}
+button.red{background:#fee2e2;color:var(--red)}
+.out{margin-top:.8rem;font-size:.84rem;background:#f8fafc;border-radius:8px;padding:.8rem;display:none;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.6rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--grey);font-size:.7rem;text-transform:uppercase}
+.tag{display:inline-block;background:#ede9fe;color:var(--susan);border-radius:999px;padding:.1rem .55rem;font-size:.72rem;font-weight:700}
+#login{max-width:380px;margin:4rem auto}
+</style>
+</head>
+<body>
+<header><span>Panel · La IA de Susana</span><button class="sec" onclick="salir()" id="btnSalir" style="display:none">Salir</button></header>
+
+<div id="login" class="card">
+  <h2>Acceso de administración</h2>
+  <p class="sub">Introduce la clave de administración (variable ADMIN_KEY de Netlify).</p>
+  <div class="row"><input type="password" id="adminKey" placeholder="Clave"><button onclick="entrar()">Entrar</button></div>
+  <div class="out" id="loginOut"></div>
+</div>
+
+<main id="panel" style="display:none">
+  <div class="card">
+    <h2>Candidatos de itinerarios (acceso ilimitado)</h2>
+    <p class="sub">Pueden usar el entrenador tantas veces como quieran, sin pagar.</p>
+    <div class="row">
+      <input id="ilEmail" placeholder="email@candidato.com">
+      <input id="ilNota" placeholder="Nota (p. ej. Itinerario enero)">
+      <label style="font-size:.8rem;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="ilMail" checked style="flex:0;min-width:0"> Enviarle el email de acceso</label>
+      <button class="green" onclick="addIlimitado()">Dar acceso ilimitado</button>
+      <button class="red" onclick="quitarIlimitado()">Quitar</button>
+    </div>
+    <div class="out" id="ilOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>Consultar o sumar entrenamientos</h2>
+    <p class="sub">Útil si alguien pagó con otro email en PayPal, o para regalar un entrenamiento.</p>
+    <div class="row">
+      <input id="crEmail" placeholder="email@cliente.com">
+      <input id="crN" class="n" type="number" value="1" min="-10" max="20">
+      <button class="sec" onclick="consultar()">Consultar</button>
+      <button onclick="sumar()">Sumar entrenamientos</button>
+      <button class="sec" onclick="reenviar()">Reenviar email de acceso</button>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <label style="font-size:.8rem;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="crMail" checked style="flex:0;min-width:0"> Al sumar, enviarle el email de acceso</label>
+    </div>
+    <div class="out" id="crOut"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Pagos con PayPal</h2><p class="sub" style="margin:0">Cada compra del entrenador en PayPal suma 1 entrenamiento al email de PayPal y le envía el acceso. Los pagos de otros servicios no aparecen aquí.</p></div>
+      <div class="row"><button class="sec" onclick="listar()">Actualizar</button><button class="green" onclick="csv()">Descargar CSV para el CRM</button></div>
+    </div>
+    <div id="pagosTabla"></div>
+  </div>
+
+  <div class="card">
+    <h2>Accesos ilimitados activos</h2>
+    <div id="ilTabla"></div>
+  </div>
+</main>
+
+<script>
+let KEY = sessionStorage.getItem('admin_key') || '';
+let DATA = null;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha = f => f ? new Date(f).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}) : '';
+
+async function api(body) {
+  const r = await fetch('/.netlify/functions/admin', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({key:KEY, ...body})});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Error');
+  return d;
+}
+function show(id, html, err) { const o = document.getElementById(id); o.style.display='block'; o.style.color = err ? 'var(--red)' : ''; o.innerHTML = html; }
+
+async function entrar() {
+  KEY = document.getElementById('adminKey').value.trim() || KEY;
+  try { await listar(); sessionStorage.setItem('admin_key', KEY);
+    document.getElementById('login').style.display='none'; document.getElementById('panel').style.display='grid'; document.getElementById('btnSalir').style.display='';
+  } catch(e) { show('loginOut', esc(e.message), true); }
+}
+function salir() { sessionStorage.removeItem('admin_key'); location.reload(); }
+
+async function addIlimitado() {
+  try { const d = await api({action:'add_ilimitado', email:val('ilEmail'), nota:val('ilNota'), enviar_email:document.getElementById('ilMail').checked}); show('ilOut', `✅ <strong>${esc(d.email)}</strong> ya tiene acceso ilimitado.` + estadoMail(d.mail)); listar(); }
+  catch(e) { show('ilOut', esc(e.message), true); }
+}
+async function quitarIlimitado() {
+  try { const d = await api({action:'quitar_ilimitado', email:val('ilEmail')});
+    show('ilOut', d.ilimitado ? `⚠️ ${esc(d.email)} sigue siendo ilimitado porque está fijo en Netlify (ALLOWED_EMAILS) o en el código.` : `Acceso ilimitado retirado a <strong>${esc(d.email)}</strong>.`); listar(); }
+  catch(e) { show('ilOut', esc(e.message), true); }
+}
+const estadoMail = m => !m ? '' : (m.enviado ? '<br>📧 Email de acceso enviado.' : '<br>⚠️ No se pudo enviar el email: ' + esc(m.motivo));
+async function reenviar() {
+  try { const d = await api({action:'reenviar_acceso', email:val('crEmail')}); show('crOut', estadoMail(d.mail).replace('<br>','')); }
+  catch(e) { show('crOut', esc(e.message), true); }
+}
+function pintaCliente(d) {
+  const c = d.cliente || {};
+  return `<strong>${esc(d.email)}</strong> ${d.ilimitado ? '<span class="tag">Ilimitado</span>' : ''}<br>
+    Entrenamientos disponibles: <strong>${c.creditos||0}</strong> · Compras: ${(c.compras||[]).length} · Entrenamientos usados: ${(c.usos||[]).length}
+    ${(c.usos||[]).length ? '<br>Último uso: '+fecha(c.usos[c.usos.length-1].fecha) : ''}`;
+}
+async function consultar() {
+  try { show('crOut', pintaCliente(await api({action:'consultar', email:val('crEmail')}))); } catch(e) { show('crOut', esc(e.message), true); }
+}
+async function sumar() {
+  try { const r = await api({action:'sumar_creditos', email:val('crEmail'), n:val('crN'), enviar_email:document.getElementById('crMail').checked}); show('crOut', '✅ Hecho.' + estadoMail(r.mail) + '<br>'+pintaCliente(await api({action:'consultar', email:val('crEmail')}))); listar(); }
+  catch(e) { show('crOut', esc(e.message), true); }
+}
+async function listar() {
+  DATA = await api({action:'listar'});
+  const usos = {}; (DATA.clientes||[]).forEach(c => usos[c.key] = c);
+  document.getElementById('pagosTabla').innerHTML = DATA.pagos.length ? `<table><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Importe</th><th>Entrenamientos</th><th>Disponibles</th><th>Email de acceso</th></tr>
+    ${DATA.pagos.map(p => `<tr><td>${fecha(p.fecha)}</td><td>${esc(p.nombre)}</td><td>${esc(p.email)}</td><td>${esc(p.importe)} ${esc(p.moneda||'')}</td><td>${esc(p.creditos)}</td><td>${usos[p.email]?.creditos ?? 0}</td><td>${p.email_acceso==='enviado' ? '✅' : '⚠️ ' + esc(p.email_acceso||'')}</td></tr>`).join('')}</table>`
+    : '<p class="sub" style="margin-top:.6rem">Todavía no hay pagos.</p>';
+  document.getElementById('ilTabla').innerHTML = `<table><tr><th>Email</th><th>Nota</th><th>Desde</th></tr>
+    ${DATA.fijos.map(e => `<tr><td>${esc(e)}</td><td>Fijo (Netlify / código)</td><td></td></tr>`).join('')}
+    ${DATA.ilimitados.map(i => `<tr><td>${esc(i.key)}</td><td>${esc(i.nota)}</td><td>${fecha(i.fecha)}</td></tr>`).join('')}</table>`;
+}
+function csv() {
+  if (!DATA) return;
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const rows = [['fecha','nombre','email','importe','moneda','entrenamientos','order_paypal']]
+    .concat(DATA.pagos.map(p => [p.fecha, p.nombre, p.email, p.importe, p.moneda, p.creditos, p.key]));
+  const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pagos-ia-de-susana.csv'; a.click();
+}
+const val = id => document.getElementById(id).value.trim();
+document.getElementById('adminKey').addEventListener('keydown', e => { if (e.key==='Enter') entrar(); });
+if (KEY) entrar();
+</script>
+</body>
+</html>
