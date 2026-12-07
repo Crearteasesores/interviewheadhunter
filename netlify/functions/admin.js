@@ -56,6 +56,27 @@ exports.handler = async (event) => {
         const mail = await enviarAcceso({ email, url: urlEntrenador(event), creditos: c.creditos || 1, ilimitado: il }).catch(e => ({ enviado: false, motivo: e.message }));
         return ok({ email, mail });
       }
+      case 'probar_paypal': {
+        // Comprueba credenciales y webhook sin cobrar nada.
+        const out = { client_id: !!process.env.PAYPAL_CLIENT_ID, secret: !!process.env.PAYPAL_SECRET, webhook_id: !!process.env.PAYPAL_WEBHOOK_ID };
+        if (!out.client_id || !out.secret) return ok({ ...out, ok: false, motivo: 'Faltan PAYPAL_CLIENT_ID o PAYPAL_SECRET en Netlify' });
+        const BASE = (process.env.PAYPAL_ENV || '').toLowerCase() === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
+        const auth = Buffer.from(`${process.env.PAYPAL_CLIENT_ID}:${process.env.PAYPAL_SECRET}`).toString('base64');
+        const t = await fetch(`${BASE}/v1/oauth2/token`, { method: 'POST', headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
+        if (!t.ok) return ok({ ...out, ok: false, motivo: `PayPal rechaza el Client ID o el Secret (error ${t.status}). Revisa que sean los de la app «IA de Susana» en modo Live.` });
+        out.credenciales = 'correctas';
+        if (!out.webhook_id) return ok({ ...out, ok: false, motivo: 'Falta PAYPAL_WEBHOOK_ID en Netlify' });
+        const { access_token } = await t.json();
+        const w = await fetch(`${BASE}/v1/notifications/webhooks/${encodeURIComponent(process.env.PAYPAL_WEBHOOK_ID)}`, { headers: { Authorization: `Bearer ${access_token}` } });
+        if (!w.ok) return ok({ ...out, ok: false, motivo: `PayPal no encuentra el webhook ${process.env.PAYPAL_WEBHOOK_ID} en esta app (error ${w.status}). Revisa el Webhook ID.` });
+        const wh = await w.json();
+        const eventos = (wh.event_types || []).map(e => e.name);
+        const esperada = urlEntrenador(event).replace(/\/$/, '') + '/.netlify/functions/paypal-webhook';
+        const urlOk = (wh.url || '').replace(/\/$/, '') === esperada;
+        const evOk = eventos.includes('PAYMENT.CAPTURE.COMPLETED') || eventos.includes('CHECKOUT.ORDER.COMPLETED') || eventos.includes('*');
+        return ok({ ...out, ok: urlOk && evOk, webhook_url: wh.url, url_esperada: esperada, url_ok: urlOk, eventos, eventos_ok: evOk,
+          motivo: !urlOk ? 'La URL del webhook en PayPal no coincide con este sitio' : (!evOk ? 'Al webhook le falta el evento «Payment capture completed»' : '') });
+      }
       case 'listar': {
         const [pagos, ilimitados, clientes] = await Promise.all([listar(acc.pagos()), listar(acc.ilimitados()), listar(acc.clientes())]);
         pagos.splice(0, pagos.length, ...pagos.filter(p => !p.otro_producto));
