@@ -393,8 +393,12 @@ function resetTool() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function tokenEntrenamiento() {
+  try { return (JSON.parse(localStorage.getItem('star_progress_' + (state.email||'').toLowerCase()) || '{}').token) || ''; } catch(e) { return ''; }
+}
 async function callAPI(body) {
-  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const payload = { token: tokenEntrenamiento(), ...body };
+  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
   const raw = await res.text();
   let data;
   try { data = JSON.parse(raw); }
@@ -403,6 +407,9 @@ async function callAPI(body) {
       throw new Error('El servidor tardó demasiado o falló. Inténtalo de nuevo.');
     }
     throw new Error('Respuesta inesperada del servidor.');
+  }
+  if (data.error==='sesion_caducada' || data.error==='sin_creditos') {
+    throw new Error('El modo headhunter está incluido mientras tienes un entrenamiento en curso. Empieza tu entrenamiento en la página principal y vuelve aquí.');
   }
   if (!res.ok) throw new Error(data.error || 'Error del servidor');
   return data;

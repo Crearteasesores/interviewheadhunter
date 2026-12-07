@@ -3,3 +3,15 @@
 
 [functions]
   directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# La página de venta está en creartematch.com
+[[redirects]]
+  from = "/landing.html"
+  to = "https://creartematch.com/ia-de-susana.html"
+  status = 301
+
+[[redirects]]
+  from = "/entrenamiento"
+  to = "https://creartematch.com/ia-de-susana.html"
+  status = 301

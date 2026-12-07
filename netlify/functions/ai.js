@@ -1,4 +1,6 @@
 const API = 'https://api.anthropic.com/v1/messages';
+const acc = require('../lib/access.js');
+const PAYPAL_URL = 'https://www.paypal.com/ncp/payment/TMVQTV4AWDSAE';
 const MODEL = 'claude-sonnet-4-6';
 
 function clean(t, max) {
@@ -109,19 +111,39 @@ exports.handler = async (event) => {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return {statusCode:500,headers:H,body:JSON.stringify({error:'Sin API key'})};
 
-  const emails = (process.env.ALLOWED_EMAILS||'').split(',').map(e=>e.trim().toLowerCase()).filter(Boolean);
+  acc.init(event);
 
   let body;
   try { body = JSON.parse(event.body||'{}'); }
   catch { return {statusCode:400,headers:H,body:JSON.stringify({error:'Body invalido'})}; }
 
-  const {action, email:em} = body;
-  const email = (em||'').trim().toLowerCase();
+  const {action, email:em, token} = body;
+  const email = acc.norm(em);
+  if (!email || !email.includes('@')) return {statusCode:400,headers:H,body:JSON.stringify({error:'Email no valido'})};
 
-  if (action==='check_access') {
-    return {statusCode:200,headers:H,body:JSON.stringify({allowed:emails.length===0||emails.includes(email)})};
+  let ilimitado, nuevoToken = null;
+  try {
+    ilimitado = await acc.esIlimitado(email);
+
+    if (action==='check_access') {
+      if (ilimitado) return {statusCode:200,headers:H,body:JSON.stringify({allowed:true,unlimited:true})};
+      const c = await acc.getCliente(email);
+      const enCurso = await acc.sesionValida(email, token);
+      return {statusCode:200,headers:H,body:JSON.stringify({allowed:(c.creditos||0)>0||enCurso, unlimited:false, credits:c.creditos||0, session_active:enCurso, paypal_url:PAYPAL_URL})};
+    }
+
+    if (!ilimitado) {
+      if (action==='analyze_documents') {
+        // Empezar un entrenamiento = gastar 1 crédito (1 pago).
+        nuevoToken = await acc.consumirCredito(email);
+        if (!nuevoToken) return {statusCode:402,headers:H,body:JSON.stringify({error:'sin_creditos',paypal_url:PAYPAL_URL})};
+      } else if (!(await acc.sesionValida(email, token))) {
+        return {statusCode:403,headers:H,body:JSON.stringify({error:'sesion_caducada',paypal_url:PAYPAL_URL})};
+      }
+    }
+  } catch(e) {
+    return {statusCode:500,headers:H,body:JSON.stringify({error:'Error comprobando el acceso: '+e.message})};
   }
-  if (emails.length>0 && !emails.includes(email)) return {statusCode:403,headers:H,body:JSON.stringify({error:'No autorizado'})};
 
   try {
 
@@ -134,7 +156,8 @@ exports.handler = async (event) => {
 CV: ${cv}
 JOB: ${job}`, 1300);
       r.metricas_requeridas = getMetricas(r.oferta?.puesto);
-      return {statusCode:200,headers:H,body:JSON.stringify({success:true,analysis:r})};
+      const restantes = nuevoToken ? (await acc.getCliente(email)).creditos : null;
+      return {statusCode:200,headers:H,body:JSON.stringify({success:true,analysis:r,token:nuevoToken,credits:restantes})};
     }
 
     if (action==='build_arsenal') {
@@ -143,7 +166,7 @@ JOB: ${job}`, 1300);
       const puesto = analysis?.oferta?.puesto||'directivo';
       const metricas = getMetricas(puesto);
       const r = await ask(key,
-        `You are Susan, STAR interview coach. Analyze these professional stories for the role of ${puesto}.
+        `You are La IA de Susana, STAR interview coach. Analyze these professional stories for the role of ${puesto}.
 MANDATORY STAR RULES: Every story R (Result) MUST have concrete metrics: ${metricas}. Without metrics = WEAK story.
 Be concise: max 4 historias, each string field under 20 words, tipos_preguntas max 2 items.
 Return JSON:
@@ -176,8 +199,8 @@ Return JSON:
       const metricas = getMetricas(puesto);
       const lvls = {1:'Recruiter',2:'HR Manager',3:'General Director'};
       const hasM = /\d+[%€$]|\d+\s*(mill|k\b|euro|client|person|mes|año)|factur|ebitda|margen|creci|cuota|venta|ingreso|ahorro|roi|\d+\s*%/i.test(answer);
-      const r = await ask(key,
-        `Susan evaluates this STAR interview answer for ${puesto}. Level: ${lvls[level]||'Recruiter'}.
+      const evalPrompt =
+        `La IA de Susana evaluates this STAR interview answer for ${puesto}. Level: ${lvls[level]||'Recruiter'}.
 Required competencies: ${competencias}. Required metrics for R: ${metricas}.
 ${hasM?'Candidate included metrics. Check if relevant to the role.':'WARNING: No metrics found. R is incomplete. Max score 4/10.'}
 SCORING: No metrics=max 4. Generic metrics=max 6. Role-specific metrics=7-10.
@@ -185,7 +208,26 @@ Be concise: each string field under 20 words, respuesta_optima and comparativa_t
 Question: ${clean(question,200)}
 Answer: ${clean(answer,1000)}
 Return JSON in Spanish:
-{"diagnostico":{"S":{"presente":true,"puntuacion":7,"calidad":"string (max 12 words)"},"T":{"presente":true,"puntuacion":7,"calidad":"string (max 12 words)"},"A":{"presente":true,"puntuacion":6,"calidad":"string (max 12 words)"},"R":{"presente":false,"puntuacion":3,"tiene_datos":false,"calidad":"string (max 12 words)"}},"puntuacion_global":5,"lo_que_funciono":"string (max 20 words)","lo_que_sobra":"string (max 20 words)","red_flags":[],"respuesta_optima":"string in first person with specific metrics (max 35 words)","comparativa_top":"string how top 10% candidate would answer (max 35 words)","explicacion_puntuacion":"string (max 15 words)","siguiente_paso":"string - exact metric to find (max 15 words)"}`, 1200);
+{"diagnostico":{"S":{"presente":true,"puntuacion":7,"calidad":"string (max 12 words)"},"T":{"presente":true,"puntuacion":7,"calidad":"string (max 12 words)"},"A":{"presente":true,"puntuacion":6,"calidad":"string (max 12 words)"},"R":{"presente":false,"puntuacion":3,"tiene_datos":false,"calidad":"string (max 12 words)"}},"puntuacion_global":5,"lo_que_funciono":"string (max 20 words)","lo_que_sobra":"string (max 20 words)","red_flags":[],"respuesta_optima":"string in first person with specific metrics (max 35 words)","comparativa_top":"string how top 10% candidate would answer (max 35 words)","explicacion_puntuacion":"string (max 15 words)","siguiente_paso":"string - exact metric to find (max 15 words)"}`;
+
+      // Second call in parallel: the STAR correction (green / yellow / red) the candidate studies after each answer.
+      const corrPrompt =
+        `La IA de Susana, STAR interview coach, corrects this interview answer for the role of ${puesto}. Level: ${lvls[level]||'Recruiter'}. Required metrics for R: ${metricas}.
+- "star_correcta": rewrite the candidate's OWN story as the perfect STAR answer, first person, in Spanish. S, T, A, R each 20-40 words. Use the facts the candidate gave. NEVER invent numbers: wherever a figure is missing (percentage, euros, team size, time, clients, etc.) write a placeholder in double brackets describing it, e.g. "reduje la rotacion un [[X % de reduccion]] en [[N meses]]". R must always include role-specific metrics.
+- "datos_faltantes": every concrete data point the candidate must add (typically percentages, economic figures, team size, timeframes). Empty array only if nothing is missing. Max 5.
+- "version_mediterranea": the vague, incorrect version of this same answer, the way it sounds when the candidate goes round in circles: generalities, "hemos / se hizo" instead of "yo", no own actions, no figures (25-45 words, first person, Spanish). Base it on the weak points of the candidate's answer.
+- "frases_vagas": up to 4 literal short fragments copied exactly from the candidate's answer that are vague (empty array if none).
+- "por_que_falla": why the Mediterranean version fails before a recruiter (max 20 words).
+Question: ${clean(question,200)}
+Answer: ${clean(answer,1000)}
+Return JSON in Spanish:
+{"star_correcta":{"S":"string","T":"string","A":"string","R":"string with [[placeholders]] for missing figures"},"datos_faltantes":[{"componente":"R","dato":"string - which data is missing (max 10 words)","ejemplo":"string - how it would sound with the figure (max 15 words)"}],"version_mediterranea":"string","frases_vagas":["string"],"por_que_falla":"string"}`;
+
+      const [ev, corr] = await Promise.all([
+        ask(key, evalPrompt, 1200),
+        ask(key, corrPrompt, 1400).catch(()=>({}))   // if the correction fails, the evaluation is still shown
+      ]);
+      const r = {...ev, ...corr};
       return {statusCode:200,headers:H,body:JSON.stringify({success:true,feedback:r})};
     }
 
@@ -195,7 +237,7 @@ Return JSON in Spanish:
       const metricas = getMetricas(analysis?.oferta?.puesto);
       const hasM = /\d+[%€$]|\d+\s*(mill|k\b|euro|client|person|mes|año)|factur|ebitda|margen|creci|cuota|\d+\s*%/i.test(answer);
       const r = await ask(key,
-        `You are Susan, a recruiter. The candidate just answered. ${!hasM?'They gave NO metrics. Press for specific numbers.':'They gave metrics but you can dig deeper.'}
+        `You are La IA de Susana, a recruiter. The candidate just answered. ${!hasM?'They gave NO metrics. Press for specific numbers.':'They gave metrics but you can dig deeper.'}
 Expected metrics: ${metricas}. Answer: ${clean(answer,600)}.
 Should you ask ONE follow-up question? Only if answer lacks key information.
 Return JSON: {"hacer_followup":true,"followup":"one specific follow-up question in Spanish like a real recruiter"}`, 300);
@@ -215,7 +257,7 @@ Return JSON: {"subpregunta":"follow-up in Spanish","pista":"short hint in Spanis
     if (action==='evaluate_pitch') {
       const {pitch, analysis} = body;
       const r = await ask(key,
-        `Susan evaluates elevator pitch for ${analysis?.oferta?.puesto||''}. Return JSON in Spanish:
+        `La IA de Susana evaluates elevator pitch for ${analysis?.oferta?.puesto||''}. Return JSON in Spanish:
 {"puntuacion_claridad":7,"puntuacion_impacto":6,"puntuacion_estructura":8,"puntuacion_diferenciacion":5,"puntuacion_global":6,"lo_que_funciono":"string","lo_que_falta":"string","red_flags_detectados":[],"pitch_optimo":"string","siguiente_paso":"string"}
 Pitch: ${clean(pitch,1000)}`, 700);
       return {statusCode:200,headers:H,body:JSON.stringify({success:true,pitch_feedback:r})};
@@ -224,7 +266,7 @@ Pitch: ${clean(pitch,1000)}`, 700);
     if (action==='evaluate_objection') {
       const {objection, answer, analysis} = body;
       const r = await ask(key,
-        `Susan evaluates answer to tough interview question for ${analysis?.oferta?.puesto||''}. Return JSON in Spanish:
+        `La IA de Susana evaluates answer to tough interview question for ${analysis?.oferta?.puesto||''}. Return JSON in Spanish:
 {"puntuacion":6,"lo_que_funciono":"string","lo_que_falta":"string","red_flags_detectados":[],"respuesta_optima":"string","siguiente_paso":"string"}
 Question: ${clean(objection,150)} Answer: ${clean(answer,600)}`, 600);
       return {statusCode:200,headers:H,body:JSON.stringify({success:true,objection_feedback:r})};
@@ -284,14 +326,14 @@ Return JSON in Spanish:
       // Two focused calls in parallel: same wall-clock time as one call, roughly double the detail.
       const [diag, exec] = await Promise.all([
         ask(key,
-          `Susan, senior STAR interview coach and executive recruiter, analyzes candidate performance in Nivel ${level} (${ln[level]||''}) for the role of ${puesto} (${sector}).
+          `La IA de Susana, senior STAR interview coach and executive recruiter, analyzes candidate performance in Nivel ${level} (${ln[level]||''}) for the role of ${puesto} (${sector}).
 Average score: ${avg.toFixed(1)}/10.
 Per-question summary: ${clean(resumen,700)}
 Write like a professional recruiter's written assessment: specific, evidence-based, no generic filler. Each array item under 18 words. patron_principal under 35 words.
 Return JSON in Spanish:
 {"fortalezas":["string","string","string","string"],"areas_mejora":["string","string","string","string"],"patron_principal":"string (max 35 words) - the recurring behavioral or narrative pattern observed across answers"}`, 750),
         ask(key,
-          `Susan, senior STAR interview coach and former executive recruiter, writes a professional written assessment for a candidate who just completed Nivel ${level} (${ln[level]||''}) for the role of ${puesto} (${sector}). Average score: ${avg.toFixed(1)}/10.
+          `La IA de Susana, senior STAR interview coach and former executive recruiter, writes a professional written assessment for a candidate who just completed Nivel ${level} (${ln[level]||''}) for the role of ${puesto} (${sector}). Average score: ${avg.toFixed(1)}/10.
 Write like a real headhunter's evaluation memo: precise, professional register, specific to this seniority level and sector — no generic coaching language.
 Return JSON in Spanish:
 {"valoracion":"string, professional executive tone (60-80 words) assessing performance in this specific round","recomendacion_siguiente_nivel":"string, specific and actionable coaching advice to prepare for the next round (35-45 words)","benchmark_sector":"string comparing this performance to what real candidates show in ${ln[level]||''} interviews for this seniority and sector (30-40 words)"}`, 750)
@@ -365,6 +407,7 @@ ${preguntasSchema(start)}`, 900));
     return {statusCode:400,headers:H,body:JSON.stringify({error:'Accion desconocida'})};
 
   } catch(e) {
+    if (nuevoToken) { try { await acc.devolverCredito(email, nuevoToken); } catch(_){} }
     return {statusCode:500,headers:H,body:JSON.stringify({error:e.message})};
   }
 };

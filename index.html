@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Susan — Entrenadora de Entrevistas STAR</title>
+<title>La IA de Susana — Entrenadora de Entrevistas STAR</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -154,6 +154,28 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
 .fb-s-warn h4 { color: var(--amber); }
 .fb-s-info h4 { color: var(--blue); }
 .fb-s-next h4 { color: var(--grey-mid); }
+/* STAR correction: green = ideal, yellow = missing data, red = Mediterranean */
+.star-fix { border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: .75rem; }
+.star-fix h4 { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .6rem; }
+.star-fix .sub { font-size: .75rem; margin: -.35rem 0 .7rem; opacity: .85; }
+.star-ok { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 5px solid var(--green); }
+.star-ok h4, .star-ok .sub { color: #047857; }
+.star-row { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .55rem; }
+.star-row:last-child { margin-bottom: 0; }
+.star-letter { min-width: 30px; height: 30px; border-radius: 8px; background: var(--green); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: .9rem; }
+.star-row .lbl { font-size: .66rem; font-weight: 800; text-transform: uppercase; color: #047857; letter-spacing: .04em; }
+.star-row p { font-size: .86rem; line-height: 1.55; color: #064e3b; margin: 0; }
+mark.dato { background: #fde047; color: #713f12; padding: 0 .3rem; border-radius: 4px; font-weight: 700; font-style: normal; }
+.star-miss { background: #fefce8; border: 1px solid #fde68a; border-left: 5px solid #eab308; }
+.star-miss h4, .star-miss .sub { color: #a16207; }
+.miss-item { display: flex; gap: .6rem; align-items: flex-start; font-size: .84rem; margin-bottom: .5rem; color: #713f12; }
+.miss-item .comp { min-width: 24px; height: 24px; border-radius: 6px; background: #eab308; color: #fff; font-weight: 800; font-size: .75rem; display: flex; align-items: center; justify-content: center; }
+.miss-item .ej { font-size: .78rem; font-style: italic; opacity: .85; margin-top: .1rem; }
+.star-bad { background: #fef2f2; border: 1px solid #fecaca; border-left: 5px solid var(--red); }
+.star-bad h4, .star-bad .sub { color: #b91c1c; }
+.star-bad p { font-size: .86rem; line-height: 1.55; color: #7f1d1d; text-decoration: line-through; text-decoration-color: rgba(220,38,38,.45); }
+.star-bad .why { text-decoration: none; font-size: .8rem; font-weight: 600; margin-top: .55rem; }
+.vaga { display: inline-block; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: .1rem .45rem; font-size: .76rem; margin: .15rem .25rem 0 0; }
 .fb-section p { font-size: .85rem; line-height: 1.6; }
 
 /* PROGRESS BAR */
@@ -319,24 +341,27 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
   <div class="login-wrap">
     <div class="login-box">
       <div class="susan-avatar-lg">S</div>
-      <h1>Hola, soy Susan</h1>
+      <h1>Hola, soy la IA de Susana</h1>
       <p>Tu entrenadora de entrevistas STAR.<br>Introduce tu email para acceder.</p>
       <input type="email" class="login-input" id="loginEmail" placeholder="tu@email.com">
       <div class="login-error" id="loginError"></div>
       <button class="btn btn-susan btn-full" onclick="doLogin()">Acceder →</button>
-      <p style="font-size:.72rem;color:var(--grey-light);margin-top:.9rem;">Solo usuarios autorizados</p>
+      <p style="font-size:.74rem;color:var(--grey-mid);margin-top:.9rem;line-height:1.5;">Si has comprado tu entrenamiento, entra con el <strong>mismo email con el que pagaste en PayPal</strong>.</p>
+      <p style="font-size:.74rem;margin-top:.5rem;"><a href="https://creartematch.com/ia-de-susana.html" style="color:var(--susan);font-weight:700;">¿Aún no tienes acceso? Consigue tu entrenamiento →</a></p>
     </div>
   </div>
 </div>
 
 <!-- APP -->
 <div id="appWrapper" style="display:none;">
+  <div id="resumeBanner" style="display:none;position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:.7rem 1.2rem;border-radius:10px;font-size:.85rem;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.25);">✅ Hemos recuperado tu entrenamiento donde lo dejaste.</div>
   <div class="header">
     <div class="header-brand">
       <div class="susan-avatar-sm">S</div>
-      Susan — Entrenadora STAR
+      La IA de Susana — Entrenadora STAR
     </div>
     <div class="header-user">
+      <span id="headerCredits" style="display:none;background:rgba(255,255,255,.12);border-radius:999px;padding:.2rem .65rem;font-size:.72rem;margin-right:.5rem;"></span>
       <span id="headerEmail"></span>
       <button class="btn-logout" onclick="doLogout()">Salir</button>
     </div>
@@ -366,7 +391,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
         <div class="susan-intro">
           <div class="susan-avatar-sm" style="width:48px;height:48px;font-size:1.1rem;flex-shrink:0;">S</div>
           <div class="susan-bubble">
-            <strong>Hola, soy Susan.</strong> Voy a entrenarte para que superes cualquier entrevista usando la metodología <strong>STAR</strong>, el estándar anglosajón que utilizan todas las grandes empresas internacionales.<br><br>
+            <strong>Hola, soy la IA de Susana.</strong> Voy a entrenarte para que superes cualquier entrevista usando la metodología <strong>STAR</strong>, el estándar anglosajón que utilizan todas las grandes empresas internacionales.<br><br>
             Primero necesito ver tu CV y la oferta. Luego te haré preguntas reales como lo haría un recruiter, un responsable de RRHH y un director general — y te diré exactamente qué estuvo bien, qué no y cómo mejorar cada respuesta.
           </div>
         </div>
@@ -398,7 +423,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
         </table>
 
         <div class="alert alert-warn mt-2">
-          <strong>La regla de oro de la R:</strong> Sin datos concretos, no hay resultado válido. El entrevistador anglosajón necesita números: porcentajes, euros, tiempo, personas, contratos. Susan te pedirá siempre que los incluyas.
+          <strong>La regla de oro de la R:</strong> Sin datos concretos, no hay resultado válido. El entrevistador anglosajón necesita números: porcentajes, euros, tiempo, personas, contratos. La IA de Susana te pedirá siempre que los incluyas.
         </div>
       </div>
       <div style="text-align:right;">
@@ -410,7 +435,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
     <div class="screen" id="screen-docs">
       <div class="card">
         <div class="card-title">📄 Sube tus documentos</div>
-        <div class="card-sub">Susan analizará tu CV y la oferta para personalizar cada pregunta a tu perfil real.</div>
+        <div class="card-sub">La IA de Susana analizará tu CV y la oferta para personalizar cada pregunta a tu perfil real.</div>
         <div class="grid-2">
           <div>
             <label style="font-size:.82rem;font-weight:700;color:var(--navy);display:block;margin-bottom:.5rem;">Tu CV (PDF)</label>
@@ -435,7 +460,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
       </div>
       <div class="flex justify-between mt-2">
         <button class="btn btn-secondary" onclick="goTo('intro')">← Volver</button>
-        <button class="btn btn-navy" id="btnAnalyze" onclick="analyzeDocuments()" disabled>Analizar con Susan →</button>
+        <button class="btn btn-navy" id="btnAnalyze" onclick="analyzeDocuments()" disabled>Analizar con la IA de Susana →</button>
       </div>
     </div>
 
@@ -453,7 +478,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
         <label style="font-size:.82rem;font-weight:700;color:var(--navy);display:block;margin-bottom:.4rem;">Describe tus mejores proyectos o logros (uno por párrafo)</label>
         <p class="text-xs text-grey mb-1">Incluye: qué pasó, qué hiciste tú, y si recuerdas algún dato de resultado.</p>
         <textarea id="storiesInput" style="width:100%;min-height:180px;padding:.9rem;border:1.5px solid var(--grey-border);border-radius:8px;font-size:.88rem;font-family:inherit;line-height:1.6;resize:vertical;outline:none;" placeholder="Ejemplo: En 2023 lideré la implementación de un nuevo CRM. El equipo anterior había fallado dos veces. Yo coordiné con 4 departamentos y conseguimos que el 90% de los comerciales lo usaran en 3 meses..."></textarea>
-        <button class="btn btn-susan mt-2" onclick="buildArsenal()">Susan, analiza mis historias →</button>
+        <button class="btn btn-susan mt-2" onclick="buildArsenal()">IA de Susana, analiza mis historias →</button>
       </div>
       <div id="arsenalResults" style="display:none;">
         <div class="card">
@@ -463,7 +488,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
         </div>
         <div class="flex justify-between mt-2">
           <button class="btn btn-secondary" onclick="goTo('docs')">← Volver</button>
-          <button class="btn btn-susan" onclick="startLevel(1)">Empezar con Susan — Nivel 1 →</button>
+          <button class="btn btn-susan" onclick="startLevel(1)">Empezar con la IA de Susana — Nivel 1 →</button>
         </div>
       </div>
     </div>
@@ -496,18 +521,18 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
             <span class="answer-hint">Incluye: Situación → Tarea → Acción → Resultado con datos</span>
             <div style="display:flex;gap:.5rem;">
               <button class="btn btn-secondary btn-sm" onclick="skipQuestion()">Saltar</button>
-              <button class="btn btn-susan" onclick="submitAnswer()">Enviar a Susan →</button>
+              <button class="btn btn-susan" onclick="submitAnswer()">Enviar a la IA de Susana →</button>
             </div>
           </div>
         </div>
 
-        <!-- FOLLOW-UP CARD (Susan reacts dynamically) -->
+        <!-- FOLLOW-UP CARD (La IA de Susana reacts dynamically) -->
         <div class="answer-card" id="followupCard" style="display:none;">
           <div style="display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.75rem;">
             <div class="susan-avatar-sm" style="flex-shrink:0;">S</div>
             <div class="susan-bubble" id="followupText" style="margin:0;"></div>
           </div>
-          <textarea class="answer-textarea" id="followupTextarea" placeholder="Responde a Susan..." style="min-height:90px;"></textarea>
+          <textarea class="answer-textarea" id="followupTextarea" placeholder="Responde a la IA de Susana..." style="min-height:90px;"></textarea>
           <div class="answer-actions">
             <div style="display:flex;gap:.5rem;align-items:center;">
               <button class="mic-btn idle" id="micBtn2" onclick="toggleMic2()" style="width:40px;height:40px;font-size:1rem;">🎤</button>
@@ -519,7 +544,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
         <div class="feedback-card" id="feedbackCard" style="display:none;">
           <div class="fb-header">
             <div style="flex:1;">
-              <div class="fb-title">📊 Análisis de Susan</div>
+              <div class="fb-title">📊 Análisis de la IA de Susana</div>
               <!-- STAR individual scores -->
               <div id="starScores" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;"></div>
             </div>
@@ -533,6 +558,10 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
             <h4 style="color:#e11d48;">🚩 Red flags detectados</h4>
             <div id="redFlagsList"></div>
           </div>
+          <!-- STAR correction: green / yellow / red -->
+          <div id="fbStarOk" class="star-fix star-ok" style="display:none;"></div>
+          <div id="fbStarMiss" class="star-fix star-miss" style="display:none;"></div>
+          <div id="fbStarBad" class="star-fix star-bad" style="display:none;"></div>
           <div id="fbWorked" class="fb-section fb-s-ok"></div>
           <div id="fbShouldnt" class="fb-section fb-s-warn"></div>
           <div id="fbOptimal" class="fb-section fb-s-info"></div>
@@ -567,8 +596,12 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const API = '/.netlify/functions/ai';
 
+const PAYPAL_URL = 'https://www.paypal.com/ncp/payment/TMVQTV4AWDSAE';
 let state = {
   email: '',
+  token: '',
+  unlimited: false,
+  credits: 0,
   cvText: '',
   jobText: '',
   analysis: null,
@@ -594,7 +627,7 @@ const SCREEN_MAP = {intro:'intro',docs:'docs',arsenal:'arsenal',level1:'intervie
 // ── INIT ──
 window.onload = () => {
   const saved = sessionStorage.getItem('star_email');
-  if (saved) { state.email = saved; showApp(); }
+  if (saved) { state.email = saved; showApp(); refreshAccess(); }
   else { document.getElementById('loginScreen').style.display = 'block'; }
   document.getElementById('loginEmail').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
   document.getElementById('jobTextarea').addEventListener('input', () => { state.jobText = document.getElementById('jobTextarea').value.trim(); checkDocs(); });
@@ -603,7 +636,7 @@ window.onload = () => {
 
 // ── AUTH ──
 async function doLogin() {
-  const email = document.getElementById('loginEmail').value.trim();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const err = document.getElementById('loginError');
   err.style.display = 'none';
   if (!email || !email.includes('@')) { err.textContent = 'Introduce un email válido.'; err.style.display = 'block'; return; }
@@ -611,16 +644,74 @@ async function doLogin() {
   try {
     const res = await callAPI({action:'check_access',email});
     hideLoading();
-    if (res.allowed) { state.email = email; sessionStorage.setItem('star_email',email); showApp(); }
-    else { err.textContent = 'Este email no tiene acceso. Contacta con el administrador.'; err.style.display = 'block'; }
+    if (res.allowed) {
+      state.email = email; state.unlimited = !!res.unlimited; state.credits = res.credits||0;
+      sessionStorage.setItem('star_email',email);
+      showApp();
+    } else {
+      err.innerHTML = `Este email no tiene ningún entrenamiento disponible.<br><br>
+        Si acabas de pagar, espera un minuto y vuelve a intentarlo con el <strong>mismo email de PayPal</strong>.<br><br>
+        <a href="${PAYPAL_URL}" target="_blank" rel="noopener" style="color:var(--red);font-weight:800;">Comprar un entrenamiento (oferta de lanzamiento: 5 €) →</a>`;
+      err.style.display = 'block';
+    }
   } catch(e) { hideLoading(); err.textContent = 'Error de conexión.'; err.style.display = 'block'; }
 }
+async function refreshAccess() {
+  try {
+    const res = await callAPI({action:'check_access'});
+    state.unlimited = !!res.unlimited; state.credits = res.credits||0;
+    if (!res.allowed) { doLogout(); return; }
+    renderCredits();
+  } catch(e) {}
+}
+function renderCredits() {
+  const el = document.getElementById('headerCredits');
+  if (state.unlimited) { el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  el.textContent = state.token ? 'Entrenamiento en curso' : `${state.credits} entrenamiento${state.credits===1?'':'s'} disponible${state.credits===1?'':'s'}`;
+}
 function doLogout() { sessionStorage.removeItem('star_email'); location.reload(); }
+
+// ── PROGRESO (se guarda en el navegador para no perder el entrenamiento si se recarga la página) ──
+function progKey() { return 'star_progress_' + state.email; }
+function saveProgress() {
+  try {
+    localStorage.setItem(progKey(), JSON.stringify({
+      token: state.token, analysis: state.analysis, arsenal: state.arsenal, questions: state.questions,
+      sessions: state.sessions, currentLevel: state.currentLevel, currentQ: state.currentQ, saved: Date.now()
+    }));
+  } catch(e) {}
+}
+function loadProgress() {
+  try {
+    const p = JSON.parse(localStorage.getItem(progKey()) || 'null');
+    if (!p || Date.now() - (p.saved||0) > 7*864e5) return null;
+    return p;
+  } catch(e) { return null; }
+}
+function resumeProgress() {
+  const p = loadProgress(); if (!p) return false;
+  state.token = p.token || '';
+  if (!p.analysis) return false;
+  Object.assign(state, {analysis:p.analysis, arsenal:p.arsenal, questions:p.questions||{1:[],2:[],3:[]}, sessions:p.sessions||{1:[],2:[],3:[]}, currentLevel:p.currentLevel||1, currentQ:p.currentQ||0});
+  const L = state.currentLevel, qs = state.questions[L]||[], done = (state.sessions[L]||[]).length;
+  if (qs.length && done < qs.length) {
+    state.currentQ = done;
+    goTo('level'+L); renderQuestion();
+  } else {
+    goTo('arsenal'); renderAnalysisPreview(); if (state.arsenal) renderArsenal();
+  }
+  const b = document.getElementById('resumeBanner');
+  if (b) { b.style.display='block'; setTimeout(()=>b.style.display='none', 6000); }
+  return true;
+}
 function showApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appWrapper').style.display = 'block';
   document.getElementById('headerEmail').textContent = state.email;
   goTo('intro');
+  resumeProgress();
+  renderCredits();
 }
 
 // ── NAV ──
@@ -671,10 +762,18 @@ function checkDocs() {
 // ── ANALYZE ──
 async function analyzeDocuments() {
   const jobText = state.jobText || document.getElementById('jobTextarea').value.trim();
-  showLoading('Susan está analizando tu CV y la oferta...');
+  if (!state.unlimited && state.analysis) {
+    if (!confirm('Volver a analizar documentos empieza un entrenamiento nuevo y usa otro crédito. ¿Continuar?')) return;
+  } else if (!state.unlimited) {
+    if (!confirm(`Al analizar tu CV empieza tu entrenamiento y se usa 1 crédito (tienes ${state.credits}). Tendrás ${7} días para completar los 3 niveles. ¿Empezamos?`)) return;
+  }
+  showLoading('La IA de Susana está analizando tu CV y la oferta...');
   try {
     const res = await callAPI({action:'analyze_documents',email:state.email,cvText:state.cvText,jobText});
     state.analysis = res.analysis;
+    if (res.token) { state.token = res.token; state.credits = res.credits ?? Math.max(0,state.credits-1); renderCredits(); }
+    state.arsenal = null; state.questions = {1:[],2:[],3:[]}; state.sessions = {1:[],2:[],3:[]}; state.currentLevel = 1; state.currentQ = 0;
+    saveProgress();
     hideLoading();
     document.getElementById('docStatus').style.display = 'block';
     document.getElementById('docStatus').innerHTML = `✅ Análisis completado · <strong>${res.analysis.candidato?.nombre||'Candidato'}</strong> → <strong>${res.analysis.oferta?.puesto||'Puesto'}</strong>`;
@@ -701,10 +800,11 @@ function renderAnalysisPreview() {
 async function buildArsenal() {
   const stories = document.getElementById('storiesInput').value.trim();
   if (!stories) { alert('Describe al menos un proyecto o logro.'); return; }
-  showLoading('Susan analiza tus historias...');
+  showLoading('La IA de Susana analiza tus historias...');
   try {
     const res = await callAPI({action:'build_arsenal',email:state.email,analysis:state.analysis,userStories:stories});
     state.arsenal = res.arsenal;
+    saveProgress();
     hideLoading();
     renderArsenal();
   } catch(e) { hideLoading(); alert('Error: '+e.message); }
@@ -739,11 +839,12 @@ async function startLevel(level) {
   goTo('level'+level);
 
   if (!state.questions[level].length) {
-    showLoading(`Susan prepara las preguntas de ${LEVEL_NAMES[level]}...`);
+    showLoading(`La IA de Susana prepara las preguntas de ${LEVEL_NAMES[level]}...`);
     try {
       const res = await callAPI({action:'generate_questions',email:state.email,analysis:state.analysis,level});
       state.questions[level] = res.questions.preguntas;
       hideLoading();
+      saveProgress();
     } catch(e) { hideLoading(); alert('Error: '+e.message); return; }
   }
   renderQuestion();
@@ -778,15 +879,15 @@ async function submitAnswer() {
   state.followupCount = 0;
   document.getElementById('answerCard').style.display = 'none';
 
-  // Check if Susan should do a follow-up first
-  showLoading('Susan analiza tu respuesta...');
+  // Check if La IA de Susana should do a follow-up first
+  showLoading('La IA de Susana analiza tu respuesta...');
   try {
     const q = state.questions[state.currentLevel][state.currentQ];
     const fuRes = await callAPI({action:'recruiter_followup',email:state.email,question:q.pregunta,answer,analysis:state.analysis,followup_count:0});
     hideLoading();
 
     if (fuRes.followup?.hacer_followup) {
-      // Show follow-up question from Susan
+      // Show follow-up question from La IA de Susana
       document.getElementById('followupCard').style.display = 'block';
       document.getElementById('followupText').textContent = fuRes.followup.followup;
       document.getElementById('followupTextarea').value = '';
@@ -812,12 +913,13 @@ async function submitFollowup() {
 }
 
 async function evaluateAndShowFeedback(answer) {
-  showLoading('Susan evalúa tu respuesta...');
+  showLoading('La IA de Susana evalúa tu respuesta...');
   try {
     const q = state.questions[state.currentLevel][state.currentQ];
     const res = await callAPI({action:'evaluate_answer',email:state.email,question:q.pregunta,answer,analysis:state.analysis,level:state.currentLevel});
     hideLoading();
     state.sessions[state.currentLevel].push({pregunta:q.pregunta, respuesta:answer, feedback:res.feedback});
+    saveProgress();
     renderFeedback(res.feedback);
   } catch(e) { hideLoading(); document.getElementById('answerCard').style.display='block'; alert('Error: '+e.message); }
 }
@@ -856,9 +958,12 @@ function renderFeedback(fb) {
     document.getElementById('redFlagsWrap').style.display = 'none';
   }
 
+  // ── STAR correction: green (ideal), yellow (missing data), red (Mediterranean) ──
+  renderStarCorrection(fb);
+
   document.getElementById('fbWorked').innerHTML = `<h4>✅ Lo que funcionó</h4><p>${fb.lo_que_funciono||'—'}</p>`;
   document.getElementById('fbShouldnt').innerHTML = `<h4>⚠️ Lo que no deberías haber dicho</h4><p>${fb.lo_que_sobra||'—'}</p>`;
-  document.getElementById('fbOptimal').innerHTML = `<h4>💡 Así lo diría Susan — respuesta óptima</h4><p style="font-style:italic;">"${fb.respuesta_optima||'—'}"</p>`;
+  document.getElementById('fbOptimal').innerHTML = `<h4>💡 Así lo diría la IA de Susana — respuesta óptima</h4><p style="font-style:italic;">"${fb.respuesta_optima||'—'}"</p>`;
 
   // Top 10% comparison
   if (fb.comparativa_top) {
@@ -873,8 +978,55 @@ function renderFeedback(fb) {
   const isLast = state.currentQ >= qs.length-1;
   const nextLvl = state.currentLevel+1;
   document.getElementById('btnNext').textContent = isLast
-    ? (nextLvl<=3 ? `Pasar a Nivel ${nextLvl} con Susan →` : 'Ver Informe Final →')
+    ? (nextLvl<=3 ? `Pasar a Nivel ${nextLvl} con la IA de Susana →` : 'Ver Informe Final →')
     : 'Siguiente pregunta →';
+}
+
+function escHTML(t) {
+  return String(t??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// [[dato]] → yellow highlighted placeholder the candidate must fill in
+function markDatos(t) {
+  return escHTML(t).replace(/\[\[(.+?)\]\]/g, '<mark class="dato">$1</mark>');
+}
+function renderStarCorrection(fb) {
+  const ok = document.getElementById('fbStarOk');
+  const miss = document.getElementById('fbStarMiss');
+  const bad = document.getElementById('fbStarBad');
+  const sc = fb.star_correcta || {};
+  const names = {S:'Situación',T:'Tarea',A:'Acción',R:'Resultado'};
+
+  if (sc.S || sc.T || sc.A || sc.R) {
+    const tieneHuecos = ['S','T','A','R'].some(k => /\[\[.+?\]\]/.test(sc[k]||''));
+    ok.innerHTML = `<h4>✅ Respuesta correcta — así sería perfecta</h4>
+      <div class="sub">Tu misma historia, bien contada con el método STAR.${tieneHuecos ? ' Lo marcado en amarillo es el dato que tienes que poner tú.' : ''}</div>
+      ${['S','T','A','R'].map(k => `<div class="star-row"><div class="star-letter">${k}</div>
+        <div><div class="lbl">${names[k]}</div><p>${markDatos(sc[k]||'—')}</p></div></div>`).join('')}`;
+    ok.style.display = 'block';
+  } else ok.style.display = 'none';
+
+  const faltan = (fb.datos_faltantes||[]).filter(d => d && (d.dato || typeof d === 'string'));
+  if (faltan.length) {
+    miss.innerHTML = `<h4>⚠️ Datos que te faltan — añádelos</h4>
+      <div class="sub">Sin cifras, el reclutador no puede medir tu impacto.</div>
+      ${faltan.map(d => {
+        const dato = typeof d === 'string' ? d : d.dato;
+        const comp = (typeof d === 'object' && d.componente) ? String(d.componente).charAt(0).toUpperCase() : 'R';
+        const ej = typeof d === 'object' && d.ejemplo ? `<div class="ej">Ej.: "${escHTML(d.ejemplo)}"</div>` : '';
+        return `<div class="miss-item"><div class="comp">${escHTML(comp)}</div><div><strong>${escHTML(dato)}</strong>${ej}</div></div>`;
+      }).join('')}`;
+    miss.style.display = 'block';
+  } else miss.style.display = 'none';
+
+  if (fb.version_mediterranea) {
+    const vagas = (fb.frases_vagas||[]).filter(f => f && f.length > 2);
+    bad.innerHTML = `<h4>❌ Versión incorrecta — la respuesta mediterránea</h4>
+      <div class="sub">Así suena cuando te vas por las ramas. Evítalo.</div>
+      <p>"${escHTML(fb.version_mediterranea)}"</p>
+      ${vagas.length ? `<div style="margin-top:.6rem;"><div class="lbl" style="font-size:.66rem;font-weight:800;text-transform:uppercase;color:#b91c1c;">Frases vagas de tu respuesta</div>${vagas.map(f=>`<span class="vaga">"${escHTML(f)}"</span>`).join('')}</div>` : ''}
+      ${fb.por_que_falla ? `<p class="why">👉 ${escHTML(fb.por_que_falla)}</p>` : ''}`;
+    bad.style.display = 'block';
+  } else bad.style.display = 'none';
 }
 
 function nextQuestion() {
@@ -892,7 +1044,7 @@ function nextQuestion() {
 
 // ── LEVEL REPORT (shown after every level, incl. the last before the final report) ──
 async function showLevelReport(level, nextLvl) {
-  showLoading('Susan prepara el informe de este nivel...');
+  showLoading('La IA de Susana prepara el informe de este nivel...');
   try {
     const res = await callAPI({action:'generate_level_report', email:state.email, analysis:state.analysis, level, session:state.sessions[level]});
     hideLoading();
@@ -913,7 +1065,7 @@ function renderLevelReport(level, nextLvl, lr) {
   const cls = score<=3?'sc-low':score<=6?'sc-mid':score<=8?'sc-good':'sc-great';
   document.getElementById('levelReportBox').innerHTML = `
     <h3>📋 Informe — Nivel ${level}: ${ln[level]||''}</h3>
-    <div class="lr-sub">${isFinal ? 'Último nivel completado — antes de tu informe final' : `Antes de pasar a Nivel ${nextLvl} con Susan`}</div>
+    <div class="lr-sub">${isFinal ? 'Último nivel completado — antes de tu informe final' : `Antes de pasar a Nivel ${nextLvl} con la IA de Susana`}</div>
     <div class="lr-score-row">
       <div class="lr-score-circle ${cls}">${(score%1===0)?score:score.toFixed(1)}</div>
       <div style="font-size:.85rem;color:var(--grey-mid);">${lr.valoracion||''}</div>
@@ -932,7 +1084,7 @@ function renderLevelReport(level, nextLvl, lr) {
       <h4>🎯 ${isFinal ? 'Antes de tu informe final' : `Antes de Nivel ${nextLvl}`}</h4>
       <p>${lr.recomendacion_siguiente_nivel||''}</p>
     </div>
-    <button class="btn btn-susan" style="width:100%;margin-top:.5rem;" onclick="${isFinal ? 'closeLevelReportAndFinish()' : `closeLevelReportAndContinue(${nextLvl})`}">${isFinal ? 'Ver Informe Final →' : `Pasar a Nivel ${nextLvl} con Susan →`}</button>
+    <button class="btn btn-susan" style="width:100%;margin-top:.5rem;" onclick="${isFinal ? 'closeLevelReportAndFinish()' : `closeLevelReportAndContinue(${nextLvl})`}">${isFinal ? 'Ver Informe Final →' : `Pasar a Nivel ${nextLvl} con la IA de Susana →`}</button>
   `;
 }
 
@@ -949,6 +1101,7 @@ function closeLevelReportAndFinish() {
 function skipQuestion() {
   const q = state.questions[state.currentLevel][state.currentQ];
   state.sessions[state.currentLevel].push({pregunta:q?.pregunta, respuesta:'[Saltada]', feedback:null});
+  saveProgress();
   nextQuestion();
 }
 
@@ -992,7 +1145,7 @@ function stopMic() {
 
 // ── REPORT ──
 async function generateReport() {
-  showLoading('Susan prepara tu informe final...');
+  showLoading('La IA de Susana prepara tu informe final...');
   try {
     const res = await callAPI({action:'generate_report',email:state.email,analysis:state.analysis,sessions:state.sessions});
     hideLoading();
@@ -1110,7 +1263,7 @@ function renderReport(r) {
 
   // ── VALORACIÓN (pull-quote) ──
   html += `<div class="card">
-    <div class="rep-section-label">Valoración de Susan</div>
+    <div class="rep-section-label">Valoración de la IA de Susana</div>
     <div class="rep-quote"><div class="rep-quote-mark">"</div><p>${r.valoracion_general||''}</p></div>
   </div>`;
 
@@ -1173,6 +1326,9 @@ function renderReport(r) {
             </div>
             <div class="text-xs text-grey"><strong>Lo que funcionó:</strong> ${s.feedback.lo_que_funciono||'—'}</div>
             <div class="text-xs text-grey mt-1"><strong>Respuesta óptima:</strong> <em>${s.feedback.respuesta_optima||'—'}</em></div>
+            ${s.feedback.star_correcta ? `<div style="background:#ecfdf5;border-left:4px solid var(--green);border-radius:6px;padding:.6rem .8rem;margin-top:.6rem;font-size:.78rem;color:#064e3b;line-height:1.5;">
+              ${['S','T','A','R'].map(k=>`<div><strong style="color:var(--green);">${k}</strong> · ${markDatos(s.feedback.star_correcta[k]||'—')}</div>`).join('')}</div>` : ''}
+            ${(s.feedback.datos_faltantes||[]).length ? `<div style="background:#fefce8;border-left:4px solid #eab308;border-radius:6px;padding:.5rem .8rem;margin-top:.4rem;font-size:.76rem;color:#713f12;"><strong>Datos a añadir:</strong> ${(s.feedback.datos_faltantes).map(d=>escHTML(typeof d==='string'?d:d.dato)).join(' · ')}</div>` : ''}
           </div>`;
         }).join('')}
       </div>
@@ -1201,7 +1357,7 @@ async function downloadPDF() {
   const date = new Date().toLocaleDateString('es-ES');
   doc.setFillColor(15,37,68); doc.rect(0,0,210,45,'F');
   doc.setTextColor(255,255,255); doc.setFontSize(18); doc.setFont('helvetica','bold');
-  doc.text('Informe de Entrenamiento STAR — Susan',m,20);
+  doc.text('Informe de Entrenamiento STAR — La IA de Susana',m,20);
   doc.setFontSize(11); doc.setFont('helvetica','normal');
   doc.text(puesto,m,30);
   doc.setFontSize(8); doc.setTextColor(148,163,184);
@@ -1214,7 +1370,7 @@ async function downloadPDF() {
     if (r.probabilidad_exito) add(`Probabilidad de éxito: ${r.probabilidad_exito}`,10,true,[124,58,237]);
     [{n:'Recruiter',v:r.puntuacion_media_nivel1},{n:'RRHH/Área',v:r.puntuacion_media_nivel2},{n:'Director General',v:r.puntuacion_media_nivel3}]
       .forEach(x=>add(`${x.n}: ${(x.v||0).toFixed(1)}/10`,10,false));
-    sect('Valoración de Susan');
+    sect('Valoración de la IA de Susana');
     add(r.valoracion_general||'',9,false,[71,85,105]);
     if (r.patron_principal) { sect('Patrón observado'); add(r.patron_principal,9,false,[71,85,105]); }
     sect('Fortalezas');
@@ -1250,11 +1406,19 @@ async function downloadPDF() {
         add('Lo que funcionó: '+(s.feedback.lo_que_funciono||''),8,false,[5,150,105]);
         add('Mejoras: '+(s.feedback.lo_que_sobra||''),8,false,[217,119,6]);
         add('Óptima: '+(s.feedback.respuesta_optima||''),8,false,[71,85,105]);
+        const scx = s.feedback.star_correcta;
+        if (scx) {
+          add('Respuesta correcta STAR:',8,true,[5,150,105]);
+          ['S','T','A','R'].forEach(k=>add(`${k}: ${(scx[k]||'').replace(/\[\[(.+?)\]\]/g,'[$1]')}`,8,false,[5,120,85],4));
+        }
+        const dfx = s.feedback.datos_faltantes||[];
+        if (dfx.length) add('Datos a añadir: '+dfx.map(d=>typeof d==='string'?d:d.dato).join(' · '),8,false,[161,98,7]);
+        if (s.feedback.version_mediterranea) add('Versión mediterránea (evitar): '+s.feedback.version_mediterranea,8,false,[185,28,28]);
       } else add('Saltada',8,false,[148,163,184]);
       y+=3;
     });
   });
-  doc.save(`Susan_STAR_${puesto.replace(/\s+/g,'_')}_${date.replace(/\//g,'-')}.pdf`);
+  doc.save(`IA_de_Susana_STAR_${puesto.replace(/\s+/g,'_')}_${date.replace(/\//g,'-')}.pdf`);
 }
 
 // ── MIC 2 (follow-up) ──
@@ -1278,7 +1442,8 @@ function stopMic2() {
 
 // ── API ──
 async function callAPI(body) {
-  const res = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const payload = {email: state.email, token: state.token, ...body};
+  const res = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const raw = await res.text();
   let data;
   try {
@@ -1292,6 +1457,12 @@ async function callAPI(body) {
       throw new Error('El servidor tardó demasiado en responder o falló. Puede deberse a un análisis muy largo — inténtalo de nuevo, o con un texto más corto.');
     }
     throw new Error('Respuesta inesperada del servidor. Inténtalo de nuevo.');
+  }
+  if (res.status===402 || data.error==='sin_creditos') {
+    throw new Error('No te quedan entrenamientos disponibles. Puedes comprar otro en: '+PAYPAL_URL);
+  }
+  if (res.status===403 && data.error==='sesion_caducada') {
+    throw new Error('Tu entrenamiento ha caducado (7 días) o se ha cerrado la sesión. Para empezar uno nuevo necesitas otro crédito.');
   }
   if (!res.ok) throw new Error(data.error || 'Error del servidor');
   return data;
