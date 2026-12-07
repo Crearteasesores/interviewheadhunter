@@ -17,6 +17,7 @@ h2{font-size:1rem;color:var(--navy);margin-bottom:.3rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 input{padding:.6rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:inherit;flex:1;min-width:180px}
 input.n{flex:0 0 80px;min-width:0}
+input[type=checkbox]{flex:0 0 auto;min-width:0;width:16px;height:16px;padding:0;accent-color:var(--susan);cursor:pointer}
 button{padding:.6rem 1rem;border:0;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;background:var(--susan);color:#fff}
 button.sec{background:#e2e8f0;color:var(--navy)}
 button.green{background:var(--green)}
@@ -40,6 +41,14 @@ th{color:var(--grey);font-size:.7rem;text-transform:uppercase}
 </div>
 
 <main id="panel" style="display:none">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Conexión con PayPal</h2><p class="sub" style="margin:0">Comprueba las claves y el webhook sin hacer ningún pago.</p></div>
+      <button class="sec" onclick="probarPaypal()">Comprobar conexión con PayPal</button>
+    </div>
+    <div class="out" id="ppOut"></div>
+  </div>
+
   <div class="card">
     <h2>Candidatos de itinerarios (acceso ilimitado)</h2>
     <p class="sub">Pueden usar el entrenador tantas veces como quieran, sin pagar.</p>
@@ -149,6 +158,19 @@ function csv() {
     .concat(DATA.pagos.map(p => [p.fecha, p.nombre, p.email, p.importe, p.moneda, p.creditos, p.key]));
   const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pagos-ia-de-susana.csv'; a.click();
+}
+async function probarPaypal() {
+  show('ppOut', 'Comprobando…');
+  try {
+    const d = await api({action:'probar_paypal'});
+    const si = b => b ? '✅' : '❌';
+    let h = `${d.ok ? '<strong style="color:var(--green)">✅ Todo listo para cobrar.</strong>' : '<strong style="color:var(--red)">⚠️ ' + esc(d.motivo) + '</strong>'}<br>
+      ${si(d.client_id && d.secret)} Claves de PayPal en Netlify ${d.credenciales ? '· PayPal las acepta' : ''}<br>
+      ${si(d.webhook_id)} Webhook ID en Netlify`;
+    if (d.webhook_url) h += `<br>${si(d.url_ok)} URL del webhook: ${esc(d.webhook_url)}${d.url_ok ? '' : '<br>&nbsp;&nbsp;&nbsp;&nbsp;debería ser: ' + esc(d.url_esperada)}
+      <br>${si(d.eventos_ok)} Eventos: ${esc((d.eventos||[]).join(', '))}`;
+    show('ppOut', h);
+  } catch(e) { show('ppOut', esc(e.message), true); }
 }
 const val = id => document.getElementById(id).value.trim();
 document.getElementById('adminKey').addEventListener('keydown', e => { if (e.key==='Enter') entrar(); });
